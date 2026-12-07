@@ -27,7 +27,7 @@ Operational panel that reads, read-only, data derived from AOS, Anclora Knowledg
 
 ## What it is
 
-Anclora Command Center is the ecosystem's operational interface: it reads read-only snapshots generated at build/dev time from `anclora-infrastructure/knowledge` (Knowledge/AKG) and from the `aos status` CLI (AOS Runtime), and presents them in 5 views — Overview, Products, Repositories, Services, Knowledge.
+Anclora Command Center is the ecosystem's operational interface: it reads read-only snapshots generated at build/dev time from `anclora-infrastructure/knowledge` (Knowledge/AKG) and from the `aos status` CLI (AOS Runtime), and presents them in 6 views — Overview, Products, Repositories, Services, Knowledge and Releases (`/releases`).
 
 Rebuilt in `COMMAND_CENTER_REBUILD` (2026-08-17) to remove its historical role as a local data store synced from an external personal vault. See `anclora-infrastructure/audit/command-center-rebuild/` for the full rebuild audit.
 
@@ -84,6 +84,11 @@ serves `dist/` and exposes live `/health`, `/api/status`, `/api/knowledge`, and
 runtime, fallback, or acceptance target. The owner will delete the
 `anclora-command-center` Vercel project manually. The project has now been
 deleted.
+
+The Releases view (`GET /api/releases`, `aos releases --json`) shows branches,
+validations, pending promotions and live deployments, read-only. The host needs
+`gh` login, `vercel login` or `VERCEL_TOKEN`, and `RENDER_API_KEY`; a provider
+that cannot be read is reported in the view.
 
 ## Local setup
 

@@ -3,6 +3,7 @@ import './App.css'
 import { OperationalView } from './modules/operational/OperationalView'
 import { EntityModal } from './modules/operational/EntityModal'
 import { GlobalSearch } from './modules/operational/GlobalSearch'
+import { ReleasesView } from './modules/releases/ReleasesView'
 import { useOperationalData } from './api/useOperationalData'
 import { DashboardShell } from './shell/DashboardShell'
 import type {
@@ -45,6 +46,7 @@ const shellMessages = {
     repositoriesLabel: 'Repositories',
     servicesLabel: 'Services',
     knowledgeLabel: 'Knowledge',
+    releasesLabel: 'Publicación',
   },
   en: {
     backToGroup: 'BACK TO ANCLORA GROUP',
@@ -61,6 +63,7 @@ const shellMessages = {
     repositoriesLabel: 'Repositories',
     servicesLabel: 'Services',
     knowledgeLabel: 'Knowledge',
+    releasesLabel: 'Releases',
   },
   de: {
     backToGroup: 'ZURÜCK ZU ANCLORA GROUP',
@@ -77,6 +80,7 @@ const shellMessages = {
     repositoriesLabel: 'Repositories',
     servicesLabel: 'Dienste',
     knowledgeLabel: 'Knowledge',
+    releasesLabel: 'Veröffentlichung',
   },
 } as const
 
@@ -86,6 +90,7 @@ const SECTION_PATHS: Record<DashboardSection, string> = {
   repositories: '/repositories',
   services: '/services',
   knowledge: '/knowledge',
+  releases: '/releases',
 }
 
 function resolveSection(pathname: string): DashboardSection {
@@ -181,6 +186,7 @@ function App() {
     { id: 'repositories' as const, href: SECTION_PATHS.repositories, label: t.repositoriesLabel },
     { id: 'services' as const, href: SECTION_PATHS.services, label: t.servicesLabel },
     { id: 'knowledge' as const, href: SECTION_PATHS.knowledge, label: t.knowledgeLabel },
+    { id: 'releases' as const, href: SECTION_PATHS.releases, label: t.releasesLabel },
   ]
 
   const handleNavigate = (nextSection: DashboardSection, href: string) => {
@@ -215,7 +221,7 @@ function App() {
         system: t.themeSystem,
       }}
     >
-      <OperationalView
+      {section === 'releases' ? <ReleasesView language={language} /> : <OperationalView
         section={section}
         language={language}
         data={{
@@ -236,7 +242,7 @@ function App() {
           onRefresh: () => void operational.refresh(),
           onOpenEntity: openEntity,
         }}
-      />
+      />}
       <EntityModal
         entityId={activeEntity}
         language={language}

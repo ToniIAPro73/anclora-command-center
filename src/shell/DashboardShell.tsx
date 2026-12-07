@@ -109,7 +109,7 @@ export function DashboardShell({
         <div className="topbar__brand">
           <img
             className="topbar__brand-logo topbar__brand-mark"
-            src="/brand/anclora-command-center.png"
+            src="/brand/anclora-command-center.webp"
             alt="Logo Anclora Command Center"
           />
           <div>

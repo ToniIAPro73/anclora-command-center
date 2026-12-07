@@ -6,6 +6,7 @@
 //   GET  /health                      -> proceso vivo (healthcheck de AOS/systemd)
 //   GET  /api/status                  -> contrato `aos status --json` (schemaVersion 1.x) ejecutado en vivo
 //   GET  /api/knowledge               -> knowledge-model.json derivado (Knowledge/AKG) con cache por mtime
+//   GET  /api/releases[?refresh=1]    -> `aos releases --json` (ramas, checks, despliegues), cache 5 min
 //   GET  /api/audit                   -> ultimas operaciones autenticadas (en memoria, no persistente)
 //   POST /api/services/:id/action     -> UNICA operacion de escritura (COMMAND_CENTER_OPERATIONAL_CONSOLE_V1)
 //
@@ -15,7 +16,7 @@
 //     Cualquier otro metodo/ruta -> 405.
 //   - Loopback-only (127.0.0.1). Caddy es el unico entrypoint publico.
 //   - Sin ejecucion arbitraria: comandos fijos via execFile (nunca shell),
-//     el unico binario es `aos` y los unicos verbos son status/up/down/restart.
+//     el unico binario es `aos` y los unicos verbos son status/releases/up/down/restart.
 //   - service :id SIEMPRE se valida contra el listado EN VIVO de
 //     `aos status --json` (managed=aos) antes de ejecutar nada — el id del
 //     request nunca se confia ciegamente, y jamas se interpola en un shell.
@@ -241,6 +242,37 @@ function runAosStatus(cb) {
       writeActionsUiAvailable: UI_WRITE_ACTIONS_AVAILABLE,
     })
   })
+}
+
+// ------------------------------------------------------------------ releases (read-only)
+// El colector consulta GitHub/Vercel/Render: cache, una sola ejecucion en vuelo
+// y un minimo entre refrescos forzados para no agotar cuotas.
+const RELEASES_CACHE_TTL_MS = 5 * 60_000
+const RELEASES_MIN_REFRESH_MS = 30_000
+const RELEASES_TIMEOUT_MS = 90_000
+let releasesCache = { at: 0, payload: null }
+let releasesPending = null
+
+function getReleases(force) {
+  const maxAge = force ? RELEASES_MIN_REFRESH_MS : RELEASES_CACHE_TTL_MS
+  if (releasesCache.payload && Date.now() - releasesCache.at < maxAge) return Promise.resolve(releasesCache.payload)
+  releasesPending ??= new Promise((done) => {
+    execFile(AOS_BIN, ['releases', '--json'], { timeout: RELEASES_TIMEOUT_MS, shell: false, encoding: 'utf-8', maxBuffer: 4_000_000 }, (err, stdout) => {
+      releasesPending = null
+      try {
+        const contract = err ? null : JSON.parse(stdout)
+        if (contract?.schemaVersion !== '1.0' || !Array.isArray(contract.repositories)) throw new Error('contract')
+        releasesCache = { at: Date.now(), payload: { status: 'READY', ...contract } }
+        done(releasesCache.payload)
+      } catch {
+        // Con un dato anterior se conserva marcado como STALE; nunca se finge vacio.
+        done(releasesCache.payload
+          ? { ...releasesCache.payload, status: 'STALE' }
+          : { status: 'ERROR', reason: 'AOS no pudo devolver el estado de publicación.' })
+      }
+    })
+  })
+  return releasesPending
 }
 
 // ------------------------------------------------------------------ write action
@@ -805,6 +837,10 @@ const server = createServer((req, res) => {
   }
   if (path === '/api/status') {
     runAosStatus((payload) => sendJson(res, 200, payload))
+    return
+  }
+  if (path === '/api/releases') {
+    void getReleases(url.searchParams.get('refresh') === '1').then((payload) => sendJson(res, 200, payload))
     return
   }
   if (path === '/api/audit') {

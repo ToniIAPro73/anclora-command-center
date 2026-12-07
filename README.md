@@ -27,7 +27,7 @@ Panel operativo que lee, en solo lectura, datos derivados de AOS, Anclora Knowle
 
 ## Qué es
 
-Anclora Command Center es la interfaz operacional del ecosistema: lee snapshots de solo lectura generados en build/dev time desde `anclora-infrastructure/knowledge` (Knowledge/AKG) y desde el CLI `aos status` (AOS Runtime), y los presenta en 5 vistas — Overview, Products, Repositories, Services, Knowledge.
+Anclora Command Center es la interfaz operacional del ecosistema: lee snapshots de solo lectura generados en build/dev time desde `anclora-infrastructure/knowledge` (Knowledge/AKG) y desde el CLI `aos status` (AOS Runtime), y los presenta en 6 vistas — Overview, Products, Repositories, Services, Knowledge y Publicación (`/releases`).
 
 Reconstruido en `COMMAND_CENTER_REBUILD` (2026-08-17) para eliminar su papel histórico como almacén local de datos sincronizados desde un vault personal externo. Ver `anclora-infrastructure/audit/command-center-rebuild/` para la auditoría completa de la reconstrucción.
 
@@ -78,7 +78,26 @@ expone los datos operacionales reales:
 | `GET /health` | proceso vivo | — |
 | `GET /api/status` | `aos status --json` EN VIVO (schemaVersion 1.0) | sin cache |
 | `GET /api/knowledge` | `knowledge-model.json` derivado (Knowledge/AKG) | cache por mtime |
+| `GET /api/releases` | `aos releases --json` (GitHub, Vercel, Render, Cloudflare) | cache 5 min; `?refresh=1` |
 | `GET /api/audit` | Auditoría de acciones en memoria | autenticada si existe credencial; no disponible sin ella |
+
+### Vista Publicación
+
+Estado por repositorio de las ramas `development → staging → production → main`,
+validaciones del commit de `development`, promociones pendientes y despliegues
+efectivos. Es solo lectura: no despacha promociones ni despliegues. El colector
+es `anclora-infrastructure/aos-runtime/lib/release_status.py`.
+
+Acceso necesario en el host que sirve el backend:
+
+| Fuente | Acceso | Sin acceso |
+|---|---|---|
+| GitHub | `gh auth login` | sin datos |
+| Vercel | `vercel login` o `VERCEL_TOKEN` | registros de despliegue de GitHub, con aviso |
+| Render | `RENDER_API_KEY` | no se muestra, con aviso |
+| Cloudflare | `gh` (ejecuciones del workflow de despliegue) | sin confirmar |
+
+AOS carga `.env.local` del repositorio al arrancar el servicio (`env_source`).
 
 ### Escrituras explícitamente restringidas
 

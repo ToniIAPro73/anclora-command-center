@@ -1,6 +1,6 @@
 export type DashboardTheme = 'dark' | 'light' | 'system'
 export type DashboardLanguage = 'es' | 'en' | 'de'
-export type DashboardSection = 'overview' | 'products' | 'repositories' | 'services' | 'knowledge'
+export type DashboardSection = 'overview' | 'products' | 'repositories' | 'services' | 'knowledge' | 'releases'
 
 export type DashboardNavItem = {
   id: DashboardSection

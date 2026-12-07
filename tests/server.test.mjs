@@ -46,6 +46,7 @@ const FAKE_KM = join(fakeKnowledgeDir, 'knowledge-model.json')
 writeFileSync(
   FAKE_AOS,
   `#!/usr/bin/env bash
+if [ "$1" = "releases" ] && [ "$FAKE_MODE" != "fail" ]; then echo '{"schemaVersion":"1.0","generatedAt":"2026-08-17T00:00:00Z","providers":{},"repositories":[]}'; exit 0; fi
 if [ "$FAKE_MODE" = "badjson" ]; then echo "not-json"; exit 0; fi
 if [ "$FAKE_MODE" = "wrongschema" ]; then echo '{"schemaVersion":"2.0","services":[]}'; exit 0; fi
 if [ "$FAKE_MODE" = "noservices" ]; then echo '{"schemaVersion":"1.0","generatedAt":"2026-08-17T00:00:00Z","services":null}'; exit 0; fi
@@ -281,6 +282,12 @@ test('GET /api/status -> READY con contrato v1.0 y servicio fake', async () => {
   assert.equal(j.services.length, 1)
   assert.equal(j.services[0].id, 'fake-svc')
   assert.equal(j.writeActionsUiAvailable, false)
+})
+
+test('GET /api/releases -> contrato de `aos releases --json`', async () => {
+  const j = await (await fetch(`${base}/api/releases`)).json()
+  assert.equal(j.status, 'READY')
+  assert.deepEqual(j.repositories, [])
 })
 
 test('GET /api/knowledge -> READY con subconjunto normalizado', async () => {
