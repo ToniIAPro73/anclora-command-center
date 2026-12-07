@@ -99,6 +99,8 @@ Acceso necesario en el host que sirve el backend:
 
 AOS carga `~/.config/anclora/runtime/command-center.env` (0600, fuera de Git) al
 arrancar el servicio (`env_source`). Todo se resuelve en la VPS, sin Lenovo.
+Limitaciones e inventario fuera del registro: dossier de Command Center en
+`anclora-vault` (CD-02).
 
 Un servicio de Render con `rootDir` cuya carpeta no ha cambiado se considera al
 día; uno con despliegue automático desactivado se marca como manual.
