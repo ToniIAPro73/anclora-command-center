@@ -97,13 +97,14 @@ Acceso necesario en el host que sirve el backend:
 | Render | `RENDER_API_KEY` | no se muestra, con aviso |
 | Cloudflare | `gh` (ejecuciones del workflow de despliegue) | sin confirmar |
 
-AOS carga `~/.config/anclora/runtime/command-center.env` (0600, fuera de Git) al
-arrancar el servicio (`env_source`). Todo se resuelve en la VPS, sin Lenovo.
-Limitaciones e inventario fuera del registro: dossier de Command Center en
-`anclora-vault` (CD-02).
+AOS carga el fichero local de entorno del repositorio (0600, fuera de Git) al
+arrancar el servicio (`env_source`). `RENDER_API_KEY` se actualiza en un solo
+equipo y `aos sync` la replica. Todo se resuelve en la VPS, sin Lenovo.
 
-Un servicio de Render con `rootDir` cuya carpeta no ha cambiado se considera al
-día; uno con despliegue automático desactivado se marca como manual.
+Un despliegue en otro commit es **equivalente** si solo cambian `.anclora/`,
+`.github/`, `AGENTS.md`, `CLAUDE.md` o, en Render con `rootDir`, ficheros fuera
+de esa carpeta. Un servicio con despliegue automático desactivado se marca como
+manual. Limitaciones: acta de CD-02 en `anclora-governance/docs/closures/`.
 
 ### Escrituras explícitamente restringidas
 
