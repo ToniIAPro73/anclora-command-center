@@ -22,6 +22,10 @@ describe('releaseStatus', () => {
     expect(releaseStatus({ ...repo, deployments: [{ ...deployment, sha: 'old' }] })).toBe('review')
   })
 
+  it('does not flag a service whose folder did not change', () => {
+    expect(releaseStatus({ ...repo, deployments: [{ ...deployment, sha: 'old', unaffected: true }] })).toBe('ok')
+  })
+
   it('ignores rollback projects', () => {
     expect(releaseStatus({ ...repo, deployments: [{ ...deployment, sha: 'old', state: 'failed', rollback: true }] })).toBe('ok')
   })

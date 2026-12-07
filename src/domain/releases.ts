@@ -22,6 +22,10 @@ export interface Deployment {
   url: string | null
   source: string
   rollback?: boolean
+  /** Render sin despliegue automatico. */
+  manual?: boolean
+  /** La rama avanzo sin tocar la carpeta del servicio: no hay nada que desplegar. */
+  unaffected?: boolean
 }
 
 export interface RepositoryRelease {
@@ -40,6 +44,7 @@ export interface ReleaseSnapshot {
   status: 'READY' | 'STALE'
   generatedAt: string
   providers: Record<string, { ok: boolean; reason: string | null }>
+  registry?: { total: number; excluded: string[] }
   repositories: RepositoryRelease[]
 }
 
@@ -49,6 +54,7 @@ export const STATUS_ORDER: ReleaseStatus[] = ['attention', 'pending', 'review', 
 /** true si lo desplegado no es la cabeza de la rama que publica; null si no se puede saber. */
 export function isOutdated(repo: RepositoryRelease, deployment: Deployment): boolean | null {
   if (!deployment.sha || !repo.branches) return null
+  if (deployment.unaffected) return false
   const heads = (deployment.branch ? [deployment.branch] : ['production', 'main'])
     .map((branch) => repo.branches?.[branch as TargetBranch | 'development']?.sha)
     .filter(Boolean)

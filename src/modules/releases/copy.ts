@@ -33,6 +33,9 @@ export interface ReleasesCopy {
   viaGithub: string
   viaActions: string
   branch: string
+  manual: string
+  unaffected: string
+  registry: (shown: number, total: number, excluded: string) => string
   providerDown: (provider: string) => string
 }
 
@@ -69,6 +72,9 @@ export const releasesCopy: Record<DashboardLanguage, ReleasesCopy> = {
     viaGithub: 'según GitHub',
     viaActions: 'según GitHub Actions',
     branch: 'rama',
+    manual: 'despliegue manual',
+    unaffected: 'su carpeta no ha cambiado',
+    registry: (shown, total, excluded) => `${shown} de ${total} repositorios del registro oficial. Retirados: ${excluded}.`,
     providerDown: (provider) => `${provider}: sin acceso completo desde este servidor. Sus datos pueden faltar.`,
   },
   en: {
@@ -103,6 +109,9 @@ export const releasesCopy: Record<DashboardLanguage, ReleasesCopy> = {
     viaGithub: 'per GitHub',
     viaActions: 'per GitHub Actions',
     branch: 'branch',
+    manual: 'manual deploy',
+    unaffected: 'its folder has not changed',
+    registry: (shown, total, excluded) => `${shown} of ${total} repositories in the official registry. Retired: ${excluded}.`,
     providerDown: (provider) => `${provider}: not fully readable from this server. Its data may be missing.`,
   },
   de: {
@@ -137,6 +146,9 @@ export const releasesCopy: Record<DashboardLanguage, ReleasesCopy> = {
     viaGithub: 'laut GitHub',
     viaActions: 'laut GitHub Actions',
     branch: 'Branch',
+    manual: 'manuelles Deployment',
+    unaffected: 'Ordner unverändert',
+    registry: (shown, total, excluded) => `${shown} von ${total} Repositories des offiziellen Registers. Stillgelegt: ${excluded}.`,
     providerDown: (provider) => `${provider}: von diesem Server nicht vollständig lesbar. Daten können fehlen.`,
   },
 }

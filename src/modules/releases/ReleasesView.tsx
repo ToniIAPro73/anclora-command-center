@@ -116,6 +116,11 @@ export function ReleasesView({ language }: { language: DashboardLanguage }) {
               ))}
             </ul>
           )}
+          {snapshot.registry && snapshot.registry.excluded.length > 0 && (
+            <p className="op-note">
+              {t.registry(rows.length, snapshot.registry.total, snapshot.registry.excluded.join(', '))}
+            </p>
+          )}
         </>
       )}
     </section>
@@ -210,6 +215,8 @@ function DeploymentRow({ repo, deployment, t }: { repo: RepositoryRelease; deplo
     deployment.branch && `${t.branch} ${deployment.branch}`,
     deployment.sha?.slice(0, 7),
     deployment.deployedAt && formatDate(deployment.deployedAt, t.locale),
+    deployment.manual && t.manual,
+    deployment.unaffected && t.unaffected,
     deployment.source === 'github' && t.viaGithub,
     deployment.source === 'github-actions' && t.viaActions,
   ].filter(Boolean)
