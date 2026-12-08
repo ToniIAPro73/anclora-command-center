@@ -99,7 +99,7 @@ Acceso necesario en el host que sirve el backend:
 
 AOS carga el fichero local de entorno del repositorio (0600, fuera de Git) al
 arrancar el servicio (`env_source`). `RENDER_API_KEY` se actualiza en un solo
-equipo y `aos sync` la replica. Todo se resuelve en la VPS, sin Lenovo.
+equipo; replicarla al otro es AOS Sync, solo a petición del propietario. Todo se resuelve en la VPS, sin Lenovo.
 
 Un despliegue en otro commit es **equivalente** si solo cambian `.anclora/`,
 `.github/`, `AGENTS.md`, `CLAUDE.md` o, en Render con `rootDir`, ficheros fuera

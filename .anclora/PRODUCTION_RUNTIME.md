@@ -1,6 +1,8 @@
 # Canonical user review and release protocol — workspace policy v2.2
 
-Finished and validated work has standing authorization (D-2026-0066): commit, push `development`, wait for CI, promote through `.github/workflows/promote.yml` (`development` -> `staging` -> `production` -> `main`, fast-forward only), verify the effective deployment and `aos sync`. The owner's express restrictions and this repository's own steps in this manifest prevail.
+Finished and validated work has standing authorization (D-2026-0066): commit, push `development`, wait for CI, promote through `.github/workflows/promote.yml` (`development` -> `staging` -> `production` -> `main`, fast-forward only) and verify the effective deployment. The owner's express restrictions and this repository's own steps in this manifest prevail.
+
+Deployment step (VPS, part of delivery, not AOS Sync): in `/home/toni/workspace/anclora/anclora-command-center` run `git pull --ff-only origin development`, `npm ci` if `package-lock.json` changed, `npm run build` and `aos restart command-center`; then check `aos status command-center`. Changes limited to documentation or `.anclora/` need no deployment. On a dirty tree or divergence, stop and report.
 
 # Anclora Command Center — Production Runtime Manifest
 
