@@ -18,6 +18,17 @@ describe('releaseStatus', () => {
     expect(releaseStatus({ ...repo, branches: { ...repo.branches!, main: { ...target, pending: 2 } } })).toBe('pending')
   })
 
+  it('does not report promotion work for a documentation-only repository', () => {
+    expect(releaseStatus({
+      ...repo,
+      promotionSupported: false,
+      branches: { ...repo.branches!, staging: null, production: null, main: null },
+      promotionRun: 'pending',
+      validation: { state: 'none', checks: [] },
+      deployments: [],
+    })).toBe('ok')
+  })
+
   it('asks for review when the deployed commit is not the branch head', () => {
     expect(releaseStatus({ ...repo, deployments: [{ ...deployment, sha: 'old' }] })).toBe('review')
   })

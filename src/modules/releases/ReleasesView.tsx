@@ -152,7 +152,8 @@ function RepositoryCard({ repo, status, t }: { repo: RepositoryRelease; status: 
               </a>
               <span className="rel-branch__note">{development.date ? formatDate(development.date, t.locale) : ''}</span>
             </li>
-            {TARGET_BRANCHES.map((branch) => {
+            {!repo.promotionSupported && <li className="rel-branch"><span className="rel-branch__note">{t.noPromotion}</span></li>}
+            {repo.promotionSupported && TARGET_BRANCHES.map((branch) => {
               const ref = repo.branches?.[branch]
               const lag = !ref ? t.missing : ref.diverged ? t.diverged : ref.pending ? t.pendingCommits(ref.pending) : t.upToDate
               const tone = !ref || ref.diverged ? 'bad' : ref.pending ? 'behind' : 'ok'
@@ -182,8 +183,8 @@ function RepositoryCard({ repo, status, t }: { repo: RepositoryRelease; status: 
                 <span key={check.name} className="rel-check">{check.name}</span>
               ),
             )}
-            {repo.promotionRun === 'failed' && <StatusBadge tone="danger" label={t.promotionFailed} />}
-            {repo.promotionRun === 'pending' && <StatusBadge tone="info" label={t.promotionRunning} />}
+            {repo.promotionSupported && repo.promotionRun === 'failed' && <StatusBadge tone="danger" label={t.promotionFailed} />}
+            {repo.promotionSupported && repo.promotionRun === 'pending' && <StatusBadge tone="info" label={t.promotionRunning} />}
           </div>
         </>
       )}

@@ -17,6 +17,7 @@ export interface ReleasesCopy {
   noMatches: string
   checks: Record<CheckState, string>
   validation: string
+  noPromotion: string
   promotionFailed: string
   promotionRunning: string
   upToDate: string
@@ -56,6 +57,7 @@ export const releasesCopy: Record<DashboardLanguage, ReleasesCopy> = {
     noMatches: 'Ningún repositorio en este estado.',
     checks: { passed: 'Validado', failed: 'Validación fallida', pending: 'Validando', none: 'Sin validaciones' },
     validation: 'Validación de development',
+    noPromotion: 'Sin promoción: repositorio documental',
     promotionFailed: 'La última promoción falló',
     promotionRunning: 'Promoción en curso',
     upToDate: 'Al día',
@@ -93,6 +95,7 @@ export const releasesCopy: Record<DashboardLanguage, ReleasesCopy> = {
     noMatches: 'No repository in this status.',
     checks: { passed: 'Validated', failed: 'Validation failed', pending: 'Validating', none: 'No validations' },
     validation: 'development validation',
+    noPromotion: 'No promotion: documentation repository',
     promotionFailed: 'The last promotion failed',
     promotionRunning: 'Promotion running',
     upToDate: 'Up to date',
@@ -130,6 +133,7 @@ export const releasesCopy: Record<DashboardLanguage, ReleasesCopy> = {
     noMatches: 'Kein Repository mit diesem Status.',
     checks: { passed: 'Geprüft', failed: 'Prüfung fehlgeschlagen', pending: 'Prüfung läuft', none: 'Keine Prüfungen' },
     validation: 'Prüfung von development',
+    noPromotion: 'Keine Promotion: Dokumentationsrepository',
     promotionFailed: 'Die letzte Promotion ist fehlgeschlagen',
     promotionRunning: 'Promotion läuft',
     upToDate: 'Aktuell',

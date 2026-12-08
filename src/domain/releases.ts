@@ -65,10 +65,10 @@ export function releaseStatus(repo: RepositoryRelease): ReleaseStatus {
   if (!repo.available) return 'unknown'
   // Los proyectos de respaldo (rollback) no cuentan para el estado.
   const active = repo.deployments.filter((d) => !d.rollback)
-  const targets = TARGET_BRANCHES.map((branch) => repo.branches?.[branch])
+  const targets = repo.promotionSupported ? TARGET_BRANCHES.map((branch) => repo.branches?.[branch]) : []
   if (
     repo.validation?.state === 'failed' ||
-    repo.promotionRun === 'failed' ||
+    (repo.promotionSupported && repo.promotionRun === 'failed') ||
     targets.some((t) => t?.diverged) ||
     active.some((d) => d.state === 'failed' || d.state === 'suspended')
   ) return 'attention'
@@ -76,7 +76,7 @@ export function releaseStatus(repo: RepositoryRelease): ReleaseStatus {
   if (repo.promotionSupported && targets.some((t) => !t || (t.pending ?? 0) > 0)) return 'pending'
   if (
     repo.validation?.state === 'pending' ||
-    repo.promotionRun === 'pending' ||
+    (repo.promotionSupported && repo.promotionRun === 'pending') ||
     active.some((d) => d.state !== 'live' || isOutdated(repo, d))
   ) return 'review'
   return 'ok'
