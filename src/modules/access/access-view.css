@@ -1,0 +1,20 @@
+.acx-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; }
+.acx-header .op-note, .acx .op-note { margin: 0.25rem 0 0; }
+.acx-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.acx-filter { display: inline-flex; align-items: baseline; min-height: 40px; padding: 0.4rem 0.85rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-secondary); font-size: 0.85rem; cursor: pointer; }
+.acx-filter[aria-pressed='true'] { border-color: var(--accent-border); background: var(--accent-soft); color: var(--text-primary); }
+.acx-filter:focus-visible, .acx input:focus-visible, .acx select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.acx-notice { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.875rem; }
+.acx-notice--ok { border-color: var(--accent-border); background: var(--accent-soft); color: var(--text-primary); }
+.acx-notice--error { border-color: var(--danger-border, var(--border-subtle)); color: var(--text-primary); }
+.acx .ac-data-table { margin-top: 0.75rem; }
+.acx-message { max-width: 28ch; overflow-wrap: anywhere; }
+.acx-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.acx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.acx-card { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--surface); }
+.acx-card__title { margin: 0; font-size: 1rem; }
+.acx-field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+.acx-field input, .acx-field select { min-height: 40px; padding: 0.4rem 0.6rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-primary); font: inherit; }
+.acx-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.acx-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.acx-list__main { overflow-wrap: anywhere; font-size: 0.875rem; }

@@ -40,6 +40,7 @@ import { readFile, stat, existsSync } from 'node:fs'
 import { dirname, join, resolve, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash, timingSafeEqual, randomUUID } from 'node:crypto'
+import { createAccessAdmin } from './accessAdmin.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = resolve(__dirname, '..')
@@ -798,9 +799,18 @@ function decodeRouteSegment(value) {
   }
 }
 
+const accessAdmin = createAccessAdmin({
+  audit: (entry) => recordAudit(entry),
+  readJsonBody,
+  sendJson,
+})
+
 const server = createServer((req, res) => {
   const url = new URL(req.url, `http://${HOST}:${PORT}`)
   const path = url.pathname
+
+  // Gestion de accesos: adaptadores finos hacia la API de operador de cada producto (ver accessAdmin.mjs).
+  if (path.startsWith('/api/access/') && accessAdmin.handle(req, res, url)) return
 
   // Unica ruta que acepta POST — todo lo demas sigue siendo GET-only.
   const actionMatch = path.match(SERVICE_ACTION_ROUTE)

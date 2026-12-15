@@ -1,0 +1,117 @@
+// Gestion centralizada de solicitudes de acceso (Command Center).
+//
+// Command Center NO decide ni duplica politicas de admision: cada producto conserva su modelo (hoy, CleanSheet y
+// PurgeDoc: invitacion = cuenta local + whitelist activa) y expone una API de operador que llama a la MISMA logica que
+// su CLI y su API de administracion. Aqui solo hay un adaptador fino por producto.
+//
+// Seguridad:
+//   - Fail-closed: solo si COMMAND_CENTER_ACCESS_ADMIN_ENABLED=true Y el producto tiene su credencial de operador
+//     (COMMAND_CENTER_ACCESS_<PRODUCTO>_TOKEN, solo en el servidor; jamas llega al navegador ni se registra).
+//   - Escrituras: solo POST con cabecera X-Anclora-Console y Origin igual al Host (defensa CSRF).
+//   - Identificadores validados con patrones estrictos; el producto sale de una allowlist, nunca del cliente.
+//   - Auditoria sin PII (producto, operacion, id de solicitud, resultado).
+//
+// Extension prevista (SecureFlow): `admission.kind` distingue modelos; un adaptador futuro podra resolver derechos
+// comerciales (entitlements) sin cambiar la API ni la UI. No implementado todavia.
+
+const PRODUCTS = {
+  cleansheet: {
+    label: 'CleanSheet',
+    apiBase: 'https://api.cleansheet.anclora.com/api/auth',
+    tokenEnv: 'COMMAND_CENTER_ACCESS_CLEANSHEET_TOKEN',
+    admission: { kind: 'invitation-whitelist', summary: 'Invitacion: cuenta local + whitelist activa. Identity es metodo adicional por vinculacion explicita.' },
+  },
+  purgedoc: {
+    label: 'PurgeDoc',
+    apiBase: 'https://api.purgedoc.anclora.com/api/auth',
+    tokenEnv: 'COMMAND_CENTER_ACCESS_PURGEDOC_TOKEN',
+    admission: { kind: 'invitation-whitelist', summary: 'Invitacion: cuenta local + whitelist activa. Identity es metodo adicional por vinculacion explicita.' },
+  },
+}
+
+const REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/
+const STATUSES = new Set(['pending', 'approved', 'rejected'])
+const ROUTE = /^\/api\/access\/([a-z]+)\/(requests|invitations)(?:\/([A-Za-z0-9-]+)\/(approve|reject))?$/
+
+export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit = () => {}, readJsonBody, sendJson }) {
+  const enabled = () => env.COMMAND_CENTER_ACCESS_ADMIN_ENABLED === 'true'
+  const tokenOf = (product) => (typeof env[PRODUCTS[product].tokenEnv] === 'string' ? env[PRODUCTS[product].tokenEnv].trim() : '')
+  const connected = (product) => enabled() && tokenOf(product).length > 0
+
+  async function call(product, method, path, body) {
+    const cfg = PRODUCTS[product]
+    const res = await fetchImpl(`${cfg.apiBase}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${tokenOf(product)}`, 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(20000),
+    })
+    let payload = null
+    try { payload = await res.json() } catch { /* sin cuerpo */ }
+    return { status: res.status, payload }
+  }
+
+  const sameOrigin = (req) => {
+    const origin = req.headers.origin
+    return typeof origin === 'string' && req.headers.host && new URL(origin).host === req.headers.host
+  }
+
+  /** Devuelve true si la ruta es de acceso (la haya atendido o rechazado). */
+  function handle(req, res, url) {
+    const path = url.pathname
+    if (path === '/api/access/products') {
+      if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET' }); res.end(); return true }
+      sendJson(res, 200, {
+        enabled: enabled(),
+        products: Object.entries(PRODUCTS).map(([id, p]) => ({ id, label: p.label, admission: p.admission, connected: connected(id) })),
+      })
+      return true
+    }
+    const match = path.match(ROUTE)
+    if (!match) return false
+    const [, product, collection, id, op] = match
+    if (!Object.hasOwn(PRODUCTS, product)) { sendJson(res, 404, { status: 'ERROR', reason: 'Producto desconocido.' }); return true }
+    if (!connected(product)) { sendJson(res, 503, { status: 'DISABLED', reason: 'La gestion de accesos no esta habilitada para este producto.' }); return true }
+
+    const fail = (error) => { sendJson(res, 502, { status: 'ERROR', reason: 'El producto no respondio.' }); audit({ operation: 'access.proxy', service: product, result: 'ERROR', detail: error?.name ?? 'error' }) }
+    const relay = (r, operation, extra = {}) => {
+      audit({ operation, service: product, result: r.status < 400 ? 'OK' : `HTTP_${r.status}`, ...extra })
+      sendJson(res, r.status === 404 && op ? 404 : r.status < 500 ? r.status : 502, r.payload ?? { status: 'ERROR' })
+    }
+
+    if (req.method === 'GET' && !id) {
+      if (collection === 'requests') {
+        const status = url.searchParams.get('status')
+        if (status && !STATUSES.has(status)) { sendJson(res, 400, { status: 'ERROR', reason: 'Estado no valido.' }); return true }
+        call(product, 'GET', `/operator/access-requests${status ? `?status=${status}` : ''}`).then((r) => relay(r, 'access.list')).catch(fail)
+      } else {
+        call(product, 'GET', '/operator/invitations').then((r) => relay(r, 'access.invitations')).catch(fail)
+      }
+      return true
+    }
+
+    // Escrituras: POST + cabecera de consola + mismo origen.
+    if (req.method !== 'POST') { res.writeHead(405, { Allow: 'GET, POST' }); res.end(); return true }
+    if (req.headers['x-anclora-console'] !== '1' || !sameOrigin(req)) { sendJson(res, 403, { status: 'FORBIDDEN', reason: 'Origen no permitido.' }); return true }
+
+    if (collection === 'requests' && id && op) {
+      if (!REQUEST_ID.test(id)) { sendJson(res, 400, { status: 'ERROR', reason: 'Identificador no valido.' }); return true }
+      call(product, 'POST', `/operator/access-requests/${id}/${op}`).then((r) => relay(r, `access.${op}`, { requestId: id })).catch(fail)
+      return true
+    }
+    if (collection === 'invitations' && !id) {
+      readJsonBody(req, (err, body) => {
+        const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
+        if (err || !EMAIL.test(email)) { sendJson(res, 400, { status: 'ERROR', reason: 'Correo no valido.' }); return }
+        const locale = body?.locale === 'en' ? 'en' : 'es'
+        call(product, 'POST', '/operator/invitations', { email, locale }).then((r) => relay(r, 'access.invite')).catch(fail)
+      })
+      return true
+    }
+    sendJson(res, 404, { status: 'ERROR', reason: 'Operacion desconocida.' })
+    return true
+  }
+
+  return { handle }
+}

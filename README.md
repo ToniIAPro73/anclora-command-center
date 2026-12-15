@@ -236,3 +236,15 @@ el estado externo observado.
 Uso interno.
 
 </div>
+
+## Gestión de accesos (`/access`)
+
+Consulta, aprobación, rechazo, invitación directa e historial de las solicitudes de acceso de los productos conectados
+(hoy CleanSheet y PurgeDoc). Command Center no replica ninguna política de admisión: cada producto expone una API de
+operador (`/api/auth/operator/*`) que invoca la misma lógica que su CLI.
+
+Variables (solo servidor, en `.env.local`; nunca llegan al navegador): `COMMAND_CENTER_ACCESS_ADMIN_ENABLED=true` y una
+credencial por producto, `COMMAND_CENTER_ACCESS_<PRODUCTO>_TOKEN`. Sin ellas la función queda desactivada (fail-closed).
+Las escrituras exigen POST, cabecera `X-Anclora-Console` y mismo origen. La auditoría no registra datos personales.
+El adaptador por producto (`server/accessAdmin.mjs`) es el punto de extensión para otros modelos de admisión y para la
+futura integración comercial con SecureFlow (derechos/entitlements); no está implementada.

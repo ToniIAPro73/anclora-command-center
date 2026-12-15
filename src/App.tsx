@@ -4,6 +4,7 @@ import { OperationalView } from './modules/operational/OperationalView'
 import { EntityModal } from './modules/operational/EntityModal'
 import { GlobalSearch } from './modules/operational/GlobalSearch'
 import { ReleasesView } from './modules/releases/ReleasesView'
+import { AccessView } from './modules/access/AccessView'
 import { useOperationalData } from './api/useOperationalData'
 import { DashboardShell } from './shell/DashboardShell'
 import type {
@@ -47,6 +48,7 @@ const shellMessages = {
     servicesLabel: 'Services',
     knowledgeLabel: 'Knowledge',
     releasesLabel: 'Publicación',
+    accessLabel: 'Accesos',
   },
   en: {
     backToGroup: 'BACK TO ANCLORA GROUP',
@@ -64,6 +66,7 @@ const shellMessages = {
     servicesLabel: 'Services',
     knowledgeLabel: 'Knowledge',
     releasesLabel: 'Releases',
+    accessLabel: 'Access',
   },
   de: {
     backToGroup: 'ZURÜCK ZU ANCLORA GROUP',
@@ -81,6 +84,7 @@ const shellMessages = {
     servicesLabel: 'Dienste',
     knowledgeLabel: 'Knowledge',
     releasesLabel: 'Veröffentlichung',
+    accessLabel: 'Zugänge',
   },
 } as const
 
@@ -91,6 +95,7 @@ const SECTION_PATHS: Record<DashboardSection, string> = {
   services: '/services',
   knowledge: '/knowledge',
   releases: '/releases',
+  access: '/access',
 }
 
 function resolveSection(pathname: string): DashboardSection {
@@ -187,6 +192,7 @@ function App() {
     { id: 'services' as const, href: SECTION_PATHS.services, label: t.servicesLabel },
     { id: 'knowledge' as const, href: SECTION_PATHS.knowledge, label: t.knowledgeLabel },
     { id: 'releases' as const, href: SECTION_PATHS.releases, label: t.releasesLabel },
+    { id: 'access' as const, href: SECTION_PATHS.access, label: t.accessLabel },
   ]
 
   const handleNavigate = (nextSection: DashboardSection, href: string) => {
@@ -221,7 +227,7 @@ function App() {
         system: t.themeSystem,
       }}
     >
-      {section === 'releases' ? <ReleasesView language={language} /> : <OperationalView
+      {section === 'releases' ? <ReleasesView language={language} /> : section === 'access' ? <AccessView language={language} /> : <OperationalView
         section={section}
         language={language}
         data={{
