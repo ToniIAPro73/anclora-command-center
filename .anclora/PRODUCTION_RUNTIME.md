@@ -118,7 +118,7 @@ EXTERNAL_SERVICES=AOS Runtime, Anclora Knowledge/AKG
 
 ## 8. Environment Files & Loading Order
 
-ENV_FILES=.env.local (mode 0600), .env.production.local (fallback)
+ENV_FILES=.env.production.local (fallback), .env.local (mode 0600; overrides fallback)
 All local secret variables point to production services. Never commit .env files containing credentials.
 
 ## 9. Local vs Production Model
