@@ -15,6 +15,17 @@
 // comerciales (entitlements) sin cambiar la API ni la UI. No implementado todavia.
 
 const PRODUCTS = {
+  secureflow: {
+    label: 'SecureFlow',
+    apiBase: 'https://anclora-identity.anclora.com/operator/secureflow',
+    apiBaseEnv: 'COMMAND_CENTER_ACCESS_SECUREFLOW_API_BASE',
+    operatorPrefix: '',
+    tokenEnv: 'COMMAND_CENTER_ACCESS_SECUREFLOW_TOKEN',
+    admission: {
+      kind: 'secureflow-pack',
+      summary: 'Solicitudes comerciales de SecureFlow (apps y packs). Al aprobar emite entitlement y propaga invitaciones a las apps cerradas.',
+    },
+  },
   cleansheet: {
     label: 'CleanSheet',
     apiBase: 'https://api.cleansheet.anclora.com/api/auth',
@@ -27,6 +38,18 @@ const PRODUCTS = {
     tokenEnv: 'COMMAND_CENTER_ACCESS_PURGEDOC_TOKEN',
     admission: { kind: 'invitation-whitelist', summary: 'Invitacion: cuenta local + whitelist activa. Identity es metodo adicional por vinculacion explicita.' },
   },
+  tableextractor: {
+    label: 'TableExtract',
+    apiBase: 'https://api.tableextractor.anclora.com/api/auth',
+    tokenEnv: 'COMMAND_CENTER_ACCESS_TABLEEXTRACTOR_TOKEN',
+    admission: { kind: 'invitation-whitelist', summary: 'Invitacion: cuenta local o OAuth + Anclora Identity por vinculacion explicita.' },
+  },
+}
+
+const SECUREFLOW_CLOSED_APP_MAP = {
+  cleansheet: 'cleansheet',
+  purgedoc: 'purgedoc',
+  tableextract: 'tableextractor',
 }
 
 const REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/
@@ -41,7 +64,10 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
 
   async function call(product, method, path, body) {
     const cfg = PRODUCTS[product]
-    const res = await fetchImpl(`${cfg.apiBase}${path}`, {
+    const base = (cfg.apiBaseEnv && typeof env[cfg.apiBaseEnv] === 'string' && env[cfg.apiBaseEnv].trim()) || cfg.apiBase
+    const prefix = cfg.operatorPrefix ?? '/operator'
+    const normalizedPath = path.startsWith('/operator/') && prefix === '' ? path.slice('/operator'.length) : path
+    const res = await fetchImpl(`${base}${normalizedPath}`, {
       method,
       headers: { Authorization: `Bearer ${tokenOf(product)}`, 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -95,9 +121,40 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
     if (req.method !== 'POST') { res.writeHead(405, { Allow: 'GET, POST' }); res.end(); return true }
     if (req.headers['x-anclora-console'] !== '1' || !sameOrigin(req)) { sendJson(res, 403, { status: 'FORBIDDEN', reason: 'Origen no permitido.' }); return true }
 
+    async function provisionSecureflowApps(apps, email, locale) {
+      const provisioning = []
+      for (const app of Array.isArray(apps) ? apps : []) {
+        if (app === 'filestudio') {
+          provisioning.push({ app, status: 'open_core_pro_eligible' })
+          continue
+        }
+        const target = SECUREFLOW_CLOSED_APP_MAP[app]
+        if (!target || !connected(target)) {
+          provisioning.push({ app, status: 'not_connected' })
+          continue
+        }
+        try {
+          const res = await call(target, 'POST', '/operator/invitations', { email, locale })
+          provisioning.push({ app, status: res.status < 400 ? 'invited' : res.status === 400 ? 'already_active_or_invalid' : `http_${res.status}` })
+        } catch {
+          provisioning.push({ app, status: 'error' })
+        }
+      }
+      return provisioning
+    }
+
     if (collection === 'requests' && id && op) {
       if (!REQUEST_ID.test(id)) { sendJson(res, 400, { status: 'ERROR', reason: 'Identificador no valido.' }); return true }
-      call(product, 'POST', `/operator/access-requests/${id}/${op}`).then((r) => relay(r, `access.${op}`, { requestId: id })).catch(fail)
+      call(product, 'POST', `/operator/access-requests/${id}/${op}`)
+        .then(async (r) => {
+          if (product === 'secureflow' && op === 'approve' && r.status < 400 && r.payload?.email) {
+            const locale = r.payload.locale === 'en' ? 'en' : 'es'
+            const provisioning = await provisionSecureflowApps(r.payload.apps, r.payload.email, locale)
+            r = { ...r, payload: { ...r.payload, provisioning } }
+          }
+          relay(r, `access.${op}`, { requestId: id })
+        })
+        .catch(fail)
       return true
     }
     if (collection === 'invitations' && !id) {
@@ -105,7 +162,23 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
         const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
         if (err || !EMAIL.test(email)) { sendJson(res, 400, { status: 'ERROR', reason: 'Correo no valido.' }); return }
         const locale = body?.locale === 'en' ? 'en' : 'es'
-        call(product, 'POST', '/operator/invitations', { email, locale }).then((r) => relay(r, 'access.invite')).catch(fail)
+        const payload = product === 'secureflow'
+          ? {
+              email,
+              locale,
+              ...(typeof body?.plan === 'string' ? { plan: body.plan } : {}),
+              ...(Array.isArray(body?.selectedApps) ? { selectedApps: body.selectedApps } : {}),
+            }
+          : { email, locale }
+        call(product, 'POST', '/operator/invitations', payload)
+          .then(async (r) => {
+            if (product === 'secureflow' && r.status < 400 && r.payload?.apps) {
+              const provisioning = await provisionSecureflowApps(r.payload.apps, email, locale)
+              r = { ...r, payload: { ...r.payload, provisioning } }
+            }
+            relay(r, 'access.invite')
+          })
+          .catch(fail)
       })
       return true
     }

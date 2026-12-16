@@ -78,3 +78,47 @@ test('an unreachable product is a 502 without leaking details', async () => {
   assert.equal(res.status, 502)
   assert.equal(JSON.stringify(res.payload).includes('10.0.0.1'), false)
 })
+
+test('secureflow approval provisions closed apps and keeps filestudio open/pro-eligible', async () => {
+  const calls = []
+  const admin = createAccessAdmin({
+    env: {
+      COMMAND_CENTER_ACCESS_ADMIN_ENABLED: 'true',
+      COMMAND_CENTER_ACCESS_SECUREFLOW_TOKEN: TOKEN,
+      COMMAND_CENTER_ACCESS_PURGEDOC_TOKEN: TOKEN,
+      COMMAND_CENTER_ACCESS_TABLEEXTRACTOR_TOKEN: TOKEN,
+    },
+    fetchImpl: async (url, init) => {
+      calls.push({ url, init })
+      if (url.includes('/operator/secureflow/')) {
+        return {
+          status: 200,
+          json: async () => ({
+            id: '11111111-1111-4111-8111-111111111111',
+            status: 'approved',
+            email: 'qa.secureflow@anclora.local',
+            locale: 'es',
+            plan: 'pack-3',
+            apps: ['filestudio', 'purgedoc', 'tableextract'],
+          }),
+        }
+      }
+      return { status: 200, json: async () => ({ status: 'invited', mail_sent: true }) }
+    },
+    audit() {},
+    readJsonBody,
+    sendJson,
+  })
+  const res = { writeHead() {}, end() {} }
+  const id = '11111111-1111-4111-8111-111111111111'
+  admin.handle({ method: 'POST', headers: { host: 'cc.example', ...write } }, res, new URL(`http://cc.example/api/access/secureflow/requests/${id}/approve`))
+  await new Promise((r) => setTimeout(r, 30))
+  assert.equal(res.status, 200)
+  assert.deepEqual(res.payload.provisioning, [
+    { app: 'filestudio', status: 'open_core_pro_eligible' },
+    { app: 'purgedoc', status: 'invited' },
+    { app: 'tableextract', status: 'invited' },
+  ])
+  assert.equal(calls.some((c) => c.url === 'https://api.purgedoc.anclora.com/api/auth/operator/invitations'), true)
+  assert.equal(calls.some((c) => c.url === 'https://api.tableextractor.anclora.com/api/auth/operator/invitations'), true)
+})

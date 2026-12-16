@@ -8,8 +8,8 @@ import { accessCopy, type RequestStatus } from './copy'
 import './access-view.css'
 
 interface Product { id: string; label: string; admission: { kind: string; summary: string }; connected: boolean }
-interface AccessRequest { id: string; email: string; display_name: string | null; message: string | null; status: RequestStatus; created_at: string; decided_by: string | null; decided_at: string | null }
-interface Invitation { email: string; status: string; created_at: string; expires_at: string | null }
+interface AccessRequest { id: string; email: string; display_name: string | null; company?: string | null; plan?: string | null; selected_apps?: string[]; message: string | null; status: RequestStatus; created_at: string; decided_by: string | null; decided_at: string | null }
+interface Invitation { email: string; status: string; created_at: string; expires_at: string | null; plan?: string | null; apps?: string[] }
 type Filter = RequestStatus | 'all'
 type Pending = { request: AccessRequest; op: 'approve' | 'reject' } | null
 
@@ -165,7 +165,8 @@ export function AccessView({ language }: { language: DashboardLanguage }) {
                       <tr key={r.id}>
                         <td>
                           <div className="ac-data-table__primary">{r.display_name || r.email}</div>
-                          {r.display_name && <div className="ac-data-table__meta">{r.email}</div>}
+                          {r.display_name && <div className="ac-data-table__meta">{r.email}{r.company ? ` · ${r.company}` : ''}</div>}
+                          {r.plan && <div className="ac-data-table__meta">{r.plan}{r.selected_apps?.length ? ` (${r.selected_apps.join(', ')})` : ''}</div>}
                         </td>
                         <td className="acx-message">{r.message || '—'}</td>
                         <td>{date(r.created_at, t.locale)}</td>
@@ -210,8 +211,11 @@ export function AccessView({ language }: { language: DashboardLanguage }) {
               {invitations.length === 0 ? <p className="op-note">—</p> : (
                 <ul className="acx-list">
                   {invitations.slice(0, 12).map((i) => (
-                    <li key={i.email}>
-                      <span className="acx-list__main">{i.email}</span>
+                    <li key={`${i.email}-${i.plan ?? ''}`}>
+                      <span className="acx-list__main">
+                        {i.email}
+                        {i.plan ? ` · ${i.plan}${i.apps?.length ? ` (${i.apps.join(', ')})` : ''}` : ''}
+                      </span>
                       <StatusBadge tone={i.status === 'active' ? 'success' : i.status === 'pending' ? 'info' : 'muted'} label={t.invitationState[i.status] ?? i.status} />
                     </li>
                   ))}
