@@ -150,7 +150,8 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
           if (product === 'secureflow' && op === 'approve' && r.status < 400 && r.payload?.email) {
             const locale = r.payload.locale === 'en' ? 'en' : 'es'
             const provisioning = await provisionSecureflowApps(r.payload.apps, r.payload.email, locale)
-            r = { ...r, payload: { ...r.payload, provisioning } }
+            const partialFailure = provisioning.some((item) => item.status === 'error' || item.status.startsWith('http_'))
+            r = { ...r, payload: { ...r.payload, provisioning, ...(partialFailure ? { partialFailure: true } : {}) } }
           }
           relay(r, `access.${op}`, { requestId: id })
         })

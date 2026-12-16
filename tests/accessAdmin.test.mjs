@@ -122,3 +122,63 @@ test('secureflow approval provisions closed apps and keeps filestudio open/pro-e
   assert.equal(calls.some((c) => c.url === 'https://api.purgedoc.anclora.com/api/auth/operator/invitations'), true)
   assert.equal(calls.some((c) => c.url === 'https://api.tableextractor.anclora.com/api/auth/operator/invitations'), true)
 })
+
+test('secureflow partial failure recovers on retry without duplicating accesses', async () => {
+  let tableAttempts = 0
+  let purgedocAttempts = 0
+  const admin = createAccessAdmin({
+    env: {
+      COMMAND_CENTER_ACCESS_ADMIN_ENABLED: 'true',
+      COMMAND_CENTER_ACCESS_SECUREFLOW_TOKEN: TOKEN,
+      COMMAND_CENTER_ACCESS_PURGEDOC_TOKEN: TOKEN,
+      COMMAND_CENTER_ACCESS_TABLEEXTRACTOR_TOKEN: TOKEN,
+    },
+    fetchImpl: async (url) => {
+      if (url.includes('/operator/secureflow/')) {
+        return {
+          status: 200,
+          json: async () => ({
+            id: '22222222-2222-4222-8222-222222222222',
+            status: 'approved',
+            email: 'qa.retry@anclora.local',
+            locale: 'es',
+            plan: 'pack-2',
+            apps: ['purgedoc', 'tableextract'],
+            entitlementId: 'ent-1',
+          }),
+        }
+      }
+      if (url.includes('tableextractor')) {
+        tableAttempts += 1
+        if (tableAttempts === 1) return { status: 502, json: async () => ({ detail: 'upstream error' }) }
+        return { status: 200, json: async () => ({ status: 'invited', mail_sent: true }) }
+      }
+      // Second call to purgedoc finds user already active / idempotent
+      purgedocAttempts += 1
+      return { status: purgedocAttempts === 1 ? 200 : 400, json: async () => ({ status: 'invited' }) }
+    },
+    audit() {},
+    readJsonBody,
+    sendJson,
+  })
+  const id = '22222222-2222-4222-8222-222222222222'
+  const first = { writeHead() {}, end() {} }
+  admin.handle({ method: 'POST', headers: { host: 'cc.example', ...write } }, first, new URL(`http://cc.example/api/access/secureflow/requests/${id}/approve`))
+  await new Promise((r) => setTimeout(r, 30))
+  assert.equal(first.status, 200)
+  assert.equal(first.payload.partialFailure, true)
+  assert.deepEqual(first.payload.provisioning, [
+    { app: 'purgedoc', status: 'invited' },
+    { app: 'tableextract', status: 'http_502' },
+  ])
+
+  const retry = { writeHead() {}, end() {} }
+  admin.handle({ method: 'POST', headers: { host: 'cc.example', ...write } }, retry, new URL(`http://cc.example/api/access/secureflow/requests/${id}/approve`))
+  await new Promise((r) => setTimeout(r, 30))
+  assert.equal(retry.status, 200)
+  assert.equal(retry.payload.partialFailure, undefined)
+  assert.deepEqual(retry.payload.provisioning, [
+    { app: 'purgedoc', status: 'already_active_or_invalid' },
+    { app: 'tableextract', status: 'invited' },
+  ])
+})
