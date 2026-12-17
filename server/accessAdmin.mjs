@@ -52,6 +52,13 @@ const SECUREFLOW_CLOSED_APP_MAP = {
   tableextract: 'tableextractor',
 }
 
+const SECUREFLOW_APP_URLS = {
+  filestudio: 'https://filestudio.anclora.com',
+  cleansheet: 'https://cleansheet.anclora.com',
+  purgedoc: 'https://purgedoc.anclora.com',
+  tableextract: 'https://tableextractor.anclora.com',
+}
+
 const REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/
 const STATUSES = new Set(['pending', 'approved', 'rejected'])
@@ -147,7 +154,7 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
       const provisioning = []
       for (const app of Array.isArray(apps) ? apps : []) {
         if (app === 'filestudio') {
-          provisioning.push({ app, status: 'open_core_pro_eligible' })
+          provisioning.push({ app, status: 'open_core_pro_eligible', url: SECUREFLOW_APP_URLS.filestudio })
           continue
         }
         const target = SECUREFLOW_CLOSED_APP_MAP[app]
@@ -156,8 +163,20 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
           continue
         }
         try {
-          const res = await call(target, 'POST', '/operator/invitations', { email, locale })
-          provisioning.push({ app, status: res.status < 400 ? 'invited' : res.status === 400 ? 'already_active_or_invalid' : `http_${res.status}` })
+          const res = await call(target, 'POST', '/operator/invitations', { email, locale, suppress_mail: true })
+          if (res.status < 400) {
+            if (res.payload?.status === 'already_active') {
+              provisioning.push({ app, status: 'already_active', url: res.payload.app_url || SECUREFLOW_APP_URLS[app] })
+            } else {
+              provisioning.push({
+                app,
+                status: 'invited',
+                ...(res.payload?.activation_url ? { url: res.payload.activation_url } : {}),
+              })
+            }
+          } else {
+            provisioning.push({ app, status: res.status === 400 ? 'already_active_or_invalid' : `http_${res.status}` })
+          }
         } catch {
           provisioning.push({ app, status: 'error' })
         }
@@ -173,7 +192,28 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
             const locale = r.payload.locale === 'en' ? 'en' : 'es'
             const provisioning = await provisionSecureflowApps(r.payload.apps, r.payload.email, locale)
             const partialFailure = provisioning.some((item) => item.status === 'error' || item.status.startsWith('http_'))
-            r = { ...r, payload: { ...r.payload, provisioning, ...(partialFailure ? { partialFailure: true } : {}) } }
+            let mail_sent = false
+            let mail_already_sent = false
+            if (!partialFailure && provisioning.length > 0) {
+              try {
+                const notifyRes = await call('secureflow', 'POST', `/operator/access-requests/${id}/notify-approved`, { links: provisioning })
+                mail_sent = Boolean(notifyRes.payload?.sent)
+                mail_already_sent = Boolean(notifyRes.payload?.alreadyNotified)
+              } catch {
+                mail_sent = false
+              }
+            }
+            r = {
+              ...r,
+              payload: {
+                ...r.payload,
+                provisioning,
+                mail_sent,
+                mail_already_sent,
+                mail_configured: mail_sent || mail_already_sent || partialFailure,
+                ...(partialFailure ? { partialFailure: true } : {}),
+              },
+            }
           }
           relay(r, `access.${op}`, { requestId: id })
         })

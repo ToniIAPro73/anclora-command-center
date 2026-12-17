@@ -90,6 +90,9 @@ test('secureflow approval provisions closed apps and keeps filestudio open/pro-e
     },
     fetchImpl: async (url, init) => {
       calls.push({ url, init })
+      if (url.includes('/operator/secureflow/') && url.endsWith('/notify-approved')) {
+        return { status: 200, json: async () => ({ sent: true, alreadyNotified: false }) }
+      }
       if (url.includes('/operator/secureflow/')) {
         return {
           status: 200,
@@ -103,7 +106,7 @@ test('secureflow approval provisions closed apps and keeps filestudio open/pro-e
           }),
         }
       }
-      return { status: 200, json: async () => ({ status: 'invited', mail_sent: true }) }
+      return { status: 200, json: async () => ({ status: 'invited', mail_sent: false, activation_url: 'https://app.anclora.com/activate?token=abc' }) }
     },
     audit() {},
     readJsonBody,
@@ -114,11 +117,13 @@ test('secureflow approval provisions closed apps and keeps filestudio open/pro-e
   admin.handle({ method: 'POST', headers: { host: 'cc.example', ...write } }, res, new URL(`http://cc.example/api/access/secureflow/requests/${id}/approve`))
   await new Promise((r) => setTimeout(r, 30))
   assert.equal(res.status, 200)
+  assert.equal(res.payload.mail_sent, true)
   assert.deepEqual(res.payload.provisioning, [
-    { app: 'filestudio', status: 'open_core_pro_eligible' },
-    { app: 'purgedoc', status: 'invited' },
-    { app: 'tableextract', status: 'invited' },
+    { app: 'filestudio', status: 'open_core_pro_eligible', url: 'https://filestudio.anclora.com' },
+    { app: 'purgedoc', status: 'invited', url: 'https://app.anclora.com/activate?token=abc' },
+    { app: 'tableextract', status: 'invited', url: 'https://app.anclora.com/activate?token=abc' },
   ])
+  assert.equal(calls.some((c) => c.url.endsWith('/notify-approved')), true)
   assert.equal(calls.some((c) => c.url === 'https://api.purgedoc.anclora.com/api/auth/operator/invitations'), true)
   assert.equal(calls.some((c) => c.url === 'https://api.tableextractor.anclora.com/api/auth/operator/invitations'), true)
 })
