@@ -209,7 +209,7 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
         }
         try {
           if (connected('secureflow')) {
-            const idRes = await call('secureflow', 'POST', `/operator/secureflow/apps/${app}/provision`, { email, locale })
+            const idRes = await call('secureflow', 'POST', `/apps/${app}/provision`, { email, locale })
             if (idRes.status < 400 && (idRes.payload?.status === 'invited' || idRes.payload?.status === 'already_active')) {
               provisioning.push({
                 app,
