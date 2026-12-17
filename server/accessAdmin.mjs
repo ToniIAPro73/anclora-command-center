@@ -208,6 +208,17 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
           continue
         }
         try {
+          if (connected('secureflow')) {
+            const idRes = await call('secureflow', 'POST', `/operator/secureflow/apps/${app}/provision`, { email, locale })
+            if (idRes.status < 400 && (idRes.payload?.status === 'invited' || idRes.payload?.status === 'already_active')) {
+              provisioning.push({
+                app,
+                status: idRes.payload.status,
+                url: idRes.payload.activation_url || idRes.payload.app_url || SECUREFLOW_APP_URLS[app],
+              })
+              continue
+            }
+          }
           const res = await call(target, 'POST', '/operator/invitations', { email, locale, suppress_mail: true })
           if (res.status < 400) {
             if (res.payload?.status === 'already_active') {
