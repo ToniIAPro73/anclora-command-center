@@ -12,6 +12,8 @@ export type DashboardNavItem = {
 export type AccessNotification = {
   id: string
   requestId: string
+  sourceProduct?: string
+  category?: string
   email: string
   displayName: string
   company?: string | null

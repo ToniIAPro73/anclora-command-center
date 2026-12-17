@@ -216,3 +216,53 @@ test('notifications proxy lists unread count and marks read with CSRF check', as
   await new Promise((r) => setTimeout(r, 20))
   assert.equal(okRead.status, 200)
 })
+
+test('nexus adapter proxies requests and aggregates notifications with secureflow', async () => {
+  const seen = []
+  const admin = createAccessAdmin({
+    env: {
+      COMMAND_CENTER_ACCESS_ADMIN_ENABLED: 'true',
+      COMMAND_CENTER_ACCESS_SECUREFLOW_TOKEN: 'sf-tok',
+      COMMAND_CENTER_ACCESS_NEXUS_TOKEN: 'nx-tok',
+    },
+    fetchImpl: async (url, init) => {
+      seen.push({ url, method: init?.method || 'GET', auth: init?.headers?.Authorization })
+      if (url.includes('/operator/secureflow/notifications')) {
+        return { status: 200, json: async () => ({ unreadCount: 1, notifications: [{ id: 'sf-1', requestId: 'sf-req-1', createdAt: '2026-12-17T10:00:00Z' }] }) }
+      }
+      if (url.includes('/api/access-requests/operator/notifications/33333333-3333-4333-8333-333333333333/read')) {
+        return { status: 200, json: async () => ({ ok: true, id: '33333333-3333-4333-8333-333333333333' }) }
+      }
+      if (url.includes('/api/access-requests/operator/notifications')) {
+        return { status: 200, json: async () => ({ unreadCount: 2, notifications: [{ id: '33333333-3333-4333-8333-333333333333', requestId: 'nx-req-1', category: 'collaboration', createdAt: '2026-12-17T11:00:00Z' }] }) }
+      }
+      if (url.includes('/api/access-requests/operator/access-requests/11111111-1111-4111-8111-111111111111/approve')) {
+        return { status: 200, json: async () => ({ id: '11111111-1111-4111-8111-111111111111', status: 'approved', provisioning_status: 'invite_ready' }) }
+      }
+      return { status: 200, json: async () => ([{ id: '11111111-1111-4111-8111-111111111111', category: 'access', status: 'pending' }]) }
+    },
+    audit() {},
+    readJsonBody,
+    sendJson,
+  })
+
+  const notifRes = { writeHead() {}, end() {} }
+  admin.handle({ method: 'GET', headers: { host: 'cc.example' } }, notifRes, new URL('http://cc.example/api/access/notifications'))
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(notifRes.status, 200)
+  assert.equal(notifRes.payload.unreadCount, 3)
+  assert.equal(notifRes.payload.notifications[0].sourceProduct, 'nexus')
+  assert.equal(notifRes.payload.notifications[1].sourceProduct, 'secureflow')
+
+  const readNx = { writeHead() {}, end() {} }
+  admin.handle({ method: 'POST', headers: { host: 'cc.example', ...write } }, readNx, new URL('http://cc.example/api/access/notifications/33333333-3333-4333-8333-333333333333/read?product=nexus'))
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(readNx.status, 200)
+  assert.ok(seen.some((s) => s.url.includes('/api/access-requests/operator/notifications/33333333-3333-4333-8333-333333333333/read') && s.auth === 'Bearer nx-tok'))
+
+  const approveRes = { writeHead() {}, end() {} }
+  admin.handle({ method: 'POST', headers: { host: 'cc.example', ...write } }, approveRes, new URL('http://cc.example/api/access/nexus/requests/11111111-1111-4111-8111-111111111111/approve'))
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(approveRes.status, 200)
+  assert.equal(approveRes.payload.status, 'approved')
+})

@@ -8,7 +8,7 @@ import { accessCopy, type RequestStatus } from './copy'
 import './access-view.css'
 
 interface Product { id: string; label: string; admission: { kind: string; summary: string }; connected: boolean }
-interface AccessRequest { id: string; email: string; display_name: string | null; company?: string | null; plan?: string | null; selected_apps?: string[]; message: string | null; status: RequestStatus; created_at: string; decided_by: string | null; decided_at: string | null }
+interface AccessRequest { id: string; email: string; display_name: string | null; company?: string | null; plan?: string | null; selected_apps?: string[]; category?: 'access' | 'collaboration'; message: string | null; status: RequestStatus; created_at: string; decided_by: string | null; decided_at: string | null }
 interface Invitation { email: string; status: string; created_at: string; expires_at: string | null; plan?: string | null; apps?: string[] }
 type Filter = RequestStatus | 'all'
 type Pending = { request: AccessRequest; op: 'approve' | 'reject' } | null
@@ -190,6 +190,7 @@ export function AccessView({
                           <div className="ac-data-table__primary">{r.display_name || r.email}</div>
                           {r.display_name && <div className="ac-data-table__meta">{r.email}{r.company ? ` · ${r.company}` : ''}</div>}
                           {r.plan && <div className="ac-data-table__meta">{r.plan}{r.selected_apps?.length ? ` (${r.selected_apps.join(', ')})` : ''}</div>}
+                          {r.category && <div className="mt-1"><StatusBadge tone={r.category === 'collaboration' ? 'info' : 'muted'} label={t.categoryLabel[r.category]} /></div>}
                         </td>
                         <td className="acx-message">{r.message || '—'}</td>
                         <td>{date(r.created_at, t.locale)}</td>
@@ -212,22 +213,29 @@ export function AccessView({
           )}
 
           <div className="acx-grid">
-            <form className="acx-card" onSubmit={submitInvite} aria-labelledby="acx-invite-title">
-              <h3 id="acx-invite-title" className="acx-card__title">{t.inviteTitle}</h3>
-              <p className="op-note">{t.inviteHelp}</p>
-              <label className="acx-field">
-                <span>{t.emailLabel}</span>
-                <input type="email" required autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
-              </label>
-              <label className="acx-field">
-                <span>{t.languageLabel}</span>
-                <select value={inviteLocale} onChange={(e) => setInviteLocale(e.target.value === 'en' ? 'en' : 'es')}>
-                  <option value="es">Español</option>
-                  <option value="en">English</option>
-                </select>
-              </label>
-              <Button type="submit" variant="primary" size="sm" disabled={inviting || !email.trim()}>{inviting ? t.inviting : t.invite}</Button>
-            </form>
+            {product?.admission.kind === 'nexus-identity' ? (
+              <div className="acx-card">
+                <h3 className="acx-card__title">{t.inviteTitle}</h3>
+                <p className="op-note">{t.nexusOrgNote}</p>
+              </div>
+            ) : (
+              <form className="acx-card" onSubmit={submitInvite} aria-labelledby="acx-invite-title">
+                <h3 id="acx-invite-title" className="acx-card__title">{t.inviteTitle}</h3>
+                <p className="op-note">{t.inviteHelp}</p>
+                <label className="acx-field">
+                  <span>{t.emailLabel}</span>
+                  <input type="email" required autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </label>
+                <label className="acx-field">
+                  <span>{t.languageLabel}</span>
+                  <select value={inviteLocale} onChange={(e) => setInviteLocale(e.target.value === 'en' ? 'en' : 'es')}>
+                    <option value="es">Español</option>
+                    <option value="en">English</option>
+                  </select>
+                </label>
+                <Button type="submit" variant="primary" size="sm" disabled={inviting || !email.trim()}>{inviting ? t.inviting : t.invite}</Button>
+              </form>
+            )}
 
             <div className="acx-card" aria-labelledby="acx-inv-title">
               <h3 id="acx-inv-title" className="acx-card__title">{t.invitationsTitle}</h3>

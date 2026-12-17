@@ -46,6 +46,8 @@ export interface AccessCopy {
   decided: (status: string) => string
   actionFailed: string
   admissionModel: string
+  categoryLabel: Record<'access' | 'collaboration', string>
+  nexusOrgNote: string
 }
 
 export const accessCopy: Record<DashboardLanguage, AccessCopy> = {
@@ -93,6 +95,8 @@ export const accessCopy: Record<DashboardLanguage, AccessCopy> = {
     decided: (status) => `Solicitud ${status}.`,
     actionFailed: 'No se pudo completar la operación.',
     admissionModel: 'Modelo de admisión',
+    categoryLabel: { access: 'Acceso', collaboration: 'Colaboración' },
+    nexusOrgNote: 'Las membresías de organización y el pipeline comercial (leads) siguen gestionándose directamente en Nexus.',
   },
   en: {
     locale: 'en-GB',
@@ -138,6 +142,8 @@ export const accessCopy: Record<DashboardLanguage, AccessCopy> = {
     decided: (status) => `Request ${status}.`,
     actionFailed: 'The operation could not be completed.',
     admissionModel: 'Admission model',
+    categoryLabel: { access: 'Access', collaboration: 'Collaboration' },
+    nexusOrgNote: 'Organization memberships and commercial leads remain managed directly in Nexus.',
   },
   de: {
     locale: 'de-DE',
@@ -183,5 +189,7 @@ export const accessCopy: Record<DashboardLanguage, AccessCopy> = {
     decided: (status) => `Anfrage ${status}.`,
     actionFailed: 'Der Vorgang konnte nicht abgeschlossen werden.',
     admissionModel: 'Zulassungsmodell',
+    categoryLabel: { access: 'Zugang', collaboration: 'Zusammenarbeit' },
+    nexusOrgNote: 'Organisationsmitgliedschaften und kommerzielle Leads werden weiterhin direkt in Nexus verwaltet.',
   },
 }

@@ -167,9 +167,10 @@ function App() {
     }
   }, [])
 
-  const markNotificationRead = async (id: string) => {
+  const markNotificationRead = async (id: string, sourceProduct?: string) => {
     try {
-      await fetch(`/api/access/notifications/${id}/read`, {
+      const qs = sourceProduct ? `?product=${encodeURIComponent(sourceProduct)}` : ''
+      await fetch(`/api/access/notifications/${id}/read${qs}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Anclora-Console': '1' },
       })
@@ -192,12 +193,13 @@ function App() {
   }
 
   const openNotification = (item: AccessNotification) => {
-    if (!item.readAt) void markNotificationRead(item.id)
-    const targetUrl = `/access?product=secureflow&request=${encodeURIComponent(item.requestId)}`
+    if (!item.readAt) void markNotificationRead(item.id, item.sourceProduct)
+    const targetProduct = item.sourceProduct || 'secureflow'
+    const targetUrl = `/access?product=${encodeURIComponent(targetProduct)}&request=${encodeURIComponent(item.requestId)}`
     if (typeof window !== 'undefined') {
       window.history.pushState({}, '', targetUrl)
     }
-    setAccessFocus({ product: 'secureflow', requestId: item.requestId })
+    setAccessFocus({ product: targetProduct, requestId: item.requestId })
     setSection('access')
   }
 

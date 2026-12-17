@@ -44,6 +44,16 @@ const PRODUCTS = {
     tokenEnv: 'COMMAND_CENTER_ACCESS_TABLEEXTRACTOR_TOKEN',
     admission: { kind: 'invitation-whitelist', summary: 'Invitacion: cuenta local o OAuth + Anclora Identity por vinculacion explicita.' },
   },
+  nexus: {
+    label: 'Nexus (Data Lab · GuestHub · Synergi)',
+    apiBase: 'https://anclora-nexus.onrender.com/api/access-requests',
+    apiBaseEnv: 'COMMAND_CENTER_ACCESS_NEXUS_API_BASE',
+    tokenEnv: 'COMMAND_CENTER_ACCESS_NEXUS_TOKEN',
+    admission: {
+      kind: 'nexus-identity',
+      summary: 'Solicitudes de acceso (Nexus, Data Lab, GuestHub) y colaboraciones (Synergi). Al aprobar provisiona acceso en Anclora Identity; organizaciones y leads comerciales permanecen en Nexus.',
+    },
+  },
 }
 
 const SECUREFLOW_CLOSED_APP_MAP = {
@@ -105,22 +115,57 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
     const notifMatch = path.match(NOTIF_ROUTE)
     if (notifMatch) {
       const [, readAll, notifId] = notifMatch
+      const notifSources = ['secureflow', 'nexus'].filter((p) => connected(p))
       if (!readAll && !notifId) {
         if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET' }); res.end(); return true }
-        if (!connected('secureflow')) { sendJson(res, 200, { unreadCount: 0, notifications: [] }); return true }
-        call('secureflow', 'GET', '/notifications')
-          .then((r) => sendJson(res, r.status < 500 ? r.status : 502, r.payload ?? { unreadCount: 0, notifications: [] }))
-          .catch(() => sendJson(res, 200, { unreadCount: 0, notifications: [] }))
+        if (notifSources.length === 0) { sendJson(res, 200, { unreadCount: 0, notifications: [] }); return true }
+        Promise.all(
+          notifSources.map((src) =>
+            call(src, 'GET', src === 'secureflow' ? '/notifications' : '/operator/notifications')
+              .then((r) => ({ src, ok: r.status < 400, payload: r.payload }))
+              .catch(() => ({ src, ok: false, payload: null })),
+          ),
+        ).then((results) => {
+          let unreadCount = 0
+          const notifications = []
+          for (const { src, ok, payload } of results) {
+            if (!ok || !payload) continue
+            unreadCount += Number(payload.unreadCount || 0)
+            for (const item of Array.isArray(payload.notifications) ? payload.notifications : []) {
+              notifications.push({ sourceProduct: src, ...item })
+            }
+          }
+          notifications.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+          sendJson(res, 200, { unreadCount, notifications })
+        })
         return true
       }
       if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); res.end(); return true }
       if (req.headers['x-anclora-console'] !== '1' || !sameOrigin(req)) { sendJson(res, 403, { status: 'FORBIDDEN', reason: 'Origen no permitido.' }); return true }
-      if (!connected('secureflow')) { sendJson(res, 503, { status: 'DISABLED' }); return true }
-      const targetPath = readAll ? '/notifications/read-all' : `/notifications/${notifId}/read`
+      if (notifSources.length === 0) { sendJson(res, 503, { status: 'DISABLED' }); return true }
+      if (readAll) {
+        Promise.all(
+          notifSources.map((src) =>
+            call(src, 'POST', src === 'secureflow' ? '/notifications/read-all' : '/operator/notifications/read-all')
+              .catch(() => ({ status: 502 })),
+          ),
+        ).then(() => sendJson(res, 200, { ok: true }))
+        return true
+      }
       if (notifId && !REQUEST_ID.test(notifId)) { sendJson(res, 400, { status: 'ERROR', reason: 'Identificador no valido.' }); return true }
-      call('secureflow', 'POST', targetPath)
-        .then((r) => sendJson(res, r.status < 500 ? r.status : 502, r.payload ?? { ok: false }))
-        .catch(() => sendJson(res, 502, { status: 'ERROR' }))
+      const requestedSrc = url.searchParams.get('product')
+      const orderedSources = requestedSrc && notifSources.includes(requestedSrc)
+        ? [requestedSrc]
+        : notifSources
+      ;(async () => {
+        for (const src of orderedSources) {
+          try {
+            const r = await call(src, 'POST', src === 'secureflow' ? `/notifications/${notifId}/read` : `/operator/notifications/${notifId}/read`)
+            if (r.status < 400) { sendJson(res, 200, r.payload ?? { ok: true }); return }
+          } catch { /* try next */ }
+        }
+        sendJson(res, 502, { status: 'ERROR' })
+      })()
       return true
     }
     const match = path.match(ROUTE)
