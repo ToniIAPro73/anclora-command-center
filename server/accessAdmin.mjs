@@ -56,6 +56,7 @@ const REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/
 const STATUSES = new Set(['pending', 'approved', 'rejected'])
 const ROUTE = /^\/api\/access\/([a-z]+)\/(requests|invitations)(?:\/([A-Za-z0-9-]+)\/(approve|reject))?$/
+const NOTIF_ROUTE = /^\/api\/access\/notifications(?:\/(read-all)|\/([A-Za-z0-9-]+)\/read)?$/
 
 export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit = () => {}, readJsonBody, sendJson }) {
   const enabled = () => env.COMMAND_CENTER_ACCESS_ADMIN_ENABLED === 'true'
@@ -92,6 +93,27 @@ export function createAccessAdmin({ env = process.env, fetchImpl = fetch, audit 
         enabled: enabled(),
         products: Object.entries(PRODUCTS).map(([id, p]) => ({ id, label: p.label, admission: p.admission, connected: connected(id) })),
       })
+      return true
+    }
+    const notifMatch = path.match(NOTIF_ROUTE)
+    if (notifMatch) {
+      const [, readAll, notifId] = notifMatch
+      if (!readAll && !notifId) {
+        if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET' }); res.end(); return true }
+        if (!connected('secureflow')) { sendJson(res, 200, { unreadCount: 0, notifications: [] }); return true }
+        call('secureflow', 'GET', '/notifications')
+          .then((r) => sendJson(res, r.status < 500 ? r.status : 502, r.payload ?? { unreadCount: 0, notifications: [] }))
+          .catch(() => sendJson(res, 200, { unreadCount: 0, notifications: [] }))
+        return true
+      }
+      if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); res.end(); return true }
+      if (req.headers['x-anclora-console'] !== '1' || !sameOrigin(req)) { sendJson(res, 403, { status: 'FORBIDDEN', reason: 'Origen no permitido.' }); return true }
+      if (!connected('secureflow')) { sendJson(res, 503, { status: 'DISABLED' }); return true }
+      const targetPath = readAll ? '/notifications/read-all' : `/notifications/${notifId}/read`
+      if (notifId && !REQUEST_ID.test(notifId)) { sendJson(res, 400, { status: 'ERROR', reason: 'Identificador no valido.' }); return true }
+      call('secureflow', 'POST', targetPath)
+        .then((r) => sendJson(res, r.status < 500 ? r.status : 502, r.payload ?? { ok: false }))
+        .catch(() => sendJson(res, 502, { status: 'ERROR' }))
       return true
     }
     const match = path.match(ROUTE)

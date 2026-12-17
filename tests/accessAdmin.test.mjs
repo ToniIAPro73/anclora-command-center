@@ -182,3 +182,32 @@ test('secureflow partial failure recovers on retry without duplicating accesses'
     { app: 'tableextract', status: 'invited' },
   ])
 })
+
+test('notifications proxy lists unread count and marks read with CSRF check', async () => {
+  const admin = createAccessAdmin({
+    env: { COMMAND_CENTER_ACCESS_ADMIN_ENABLED: 'true', COMMAND_CENTER_ACCESS_SECUREFLOW_TOKEN: TOKEN },
+    fetchImpl: async (url) => {
+      if (url.endsWith('/notifications')) {
+        return { status: 200, json: async () => ({ unreadCount: 1, notifications: [{ id: '11111111-1111-4111-8111-111111111111', requestId: '22222222-2222-4222-8222-222222222222' }] }) }
+      }
+      return { status: 200, json: async () => ({ id: '11111111-1111-4111-8111-111111111111', readAt: '2026-12-17T07:00:00Z' }) }
+    },
+    audit() {},
+    readJsonBody,
+    sendJson,
+  })
+  const listRes = { writeHead() {}, end() {} }
+  admin.handle({ method: 'GET', headers: { host: 'cc.example' } }, listRes, new URL('http://cc.example/api/access/notifications'))
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(listRes.status, 200)
+  assert.equal(listRes.payload.unreadCount, 1)
+
+  const unauthRead = { writeHead() {}, end() {} }
+  admin.handle({ method: 'POST', headers: { host: 'cc.example' } }, unauthRead, new URL('http://cc.example/api/access/notifications/11111111-1111-4111-8111-111111111111/read'))
+  assert.equal(unauthRead.status, 403)
+
+  const okRead = { writeHead() {}, end() {} }
+  admin.handle({ method: 'POST', headers: { host: 'cc.example', ...write } }, okRead, new URL('http://cc.example/api/access/notifications/11111111-1111-4111-8111-111111111111/read'))
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(okRead.status, 200)
+})

@@ -6,6 +6,20 @@ export type DashboardNavItem = {
   id: DashboardSection
   href: string
   label: string
+  badge?: number
+}
+
+export type AccessNotification = {
+  id: string
+  requestId: string
+  email: string
+  displayName: string
+  company?: string | null
+  plan: string
+  selectedApps: string[]
+  requestStatus?: string
+  readAt: string | null
+  createdAt: string
 }
 
 export type DashboardShellProps = {
@@ -17,6 +31,11 @@ export type DashboardShellProps = {
   languageAriaLabel: string
   navAriaLabel: string
   navItems: DashboardNavItem[]
+  notifications?: AccessNotification[]
+  unreadNotificationsCount?: number
+  onOpenNotification?: (notification: AccessNotification) => void
+  onMarkNotificationRead?: (id: string) => void
+  onMarkAllNotificationsRead?: () => void
   onNavigate: (section: DashboardSection, href: string) => void
   onOpenSearch: () => void
   searchLabel: string

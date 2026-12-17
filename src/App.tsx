@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import './App.css'
 import { OperationalView } from './modules/operational/OperationalView'
 import { EntityModal } from './modules/operational/EntityModal'
@@ -8,6 +8,7 @@ import { AccessView } from './modules/access/AccessView'
 import { useOperationalData } from './api/useOperationalData'
 import { DashboardShell } from './shell/DashboardShell'
 import type {
+  AccessNotification,
   DashboardLanguage,
   DashboardSection,
   DashboardTheme,
@@ -122,7 +123,83 @@ function App() {
     return fromUrl ? [fromUrl] : []
   })
   const [searchOpen, setSearchOpen] = useState(false)
+  const [notifications, setNotifications] = useState<AccessNotification[]>([])
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [accessFocus, setAccessFocus] = useState<{ product?: string; requestId?: string }>(() => {
+    if (typeof window === 'undefined') return {}
+    const sp = new URLSearchParams(window.location.search)
+    return {
+      product: sp.get('product') || undefined,
+      requestId: sp.get('request') || undefined,
+    }
+  })
   const operational = useOperationalData()
+
+  const refreshNotifications = useCallback(async () => {
+    try {
+      const res = await fetch('/api/access/notifications')
+      if (!res.ok) return
+      const data = await res.json()
+      setNotifications(Array.isArray(data.notifications) ? data.notifications : [])
+      setUnreadCount(typeof data.unreadCount === 'number' ? data.unreadCount : 0)
+    } catch {
+      // Non-fatal in offline/unit-test environments
+    }
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    const loadOnce = () => {
+      void fetch('/api/access/notifications')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!alive || !data) return
+          setNotifications(Array.isArray(data.notifications) ? data.notifications : [])
+          setUnreadCount(typeof data.unreadCount === 'number' ? data.unreadCount : 0)
+        })
+        .catch(() => {})
+    }
+    loadOnce()
+    const timer = window.setInterval(loadOnce, 30_000)
+    return () => {
+      alive = false
+      window.clearInterval(timer)
+    }
+  }, [])
+
+  const markNotificationRead = async (id: string) => {
+    try {
+      await fetch(`/api/access/notifications/${id}/read`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Anclora-Console': '1' },
+      })
+      await refreshNotifications()
+    } catch {
+      // Ignore
+    }
+  }
+
+  const markAllNotificationsRead = async () => {
+    try {
+      await fetch('/api/access/notifications/read-all', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Anclora-Console': '1' },
+      })
+      await refreshNotifications()
+    } catch {
+      // Ignore
+    }
+  }
+
+  const openNotification = (item: AccessNotification) => {
+    if (!item.readAt) void markNotificationRead(item.id)
+    const targetUrl = `/access?product=secureflow&request=${encodeURIComponent(item.requestId)}`
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', targetUrl)
+    }
+    setAccessFocus({ product: 'secureflow', requestId: item.requestId })
+    setSection('access')
+  }
 
   const activeEntity = entityStack.length > 0 ? entityStack[entityStack.length - 1] : null
 
@@ -192,7 +269,7 @@ function App() {
     { id: 'services' as const, href: SECTION_PATHS.services, label: t.servicesLabel },
     { id: 'knowledge' as const, href: SECTION_PATHS.knowledge, label: t.knowledgeLabel },
     { id: 'releases' as const, href: SECTION_PATHS.releases, label: t.releasesLabel },
-    { id: 'access' as const, href: SECTION_PATHS.access, label: t.accessLabel },
+    { id: 'access' as const, href: SECTION_PATHS.access, label: t.accessLabel, badge: unreadCount },
   ]
 
   const handleNavigate = (nextSection: DashboardSection, href: string) => {
@@ -214,6 +291,11 @@ function App() {
       languageAriaLabel={t.topbarLanguageAria}
       navAriaLabel={t.moduleNavigationAria}
       navItems={navItems}
+      notifications={notifications}
+      unreadNotificationsCount={unreadCount}
+      onOpenNotification={openNotification}
+      onMarkNotificationRead={(id) => void markNotificationRead(id)}
+      onMarkAllNotificationsRead={() => void markAllNotificationsRead()}
       onNavigate={handleNavigate}
       onOpenSearch={() => setSearchOpen(true)}
       searchLabel={t.searchLabel}
@@ -227,7 +309,7 @@ function App() {
         system: t.themeSystem,
       }}
     >
-      {section === 'releases' ? <ReleasesView language={language} /> : section === 'access' ? <AccessView language={language} /> : <OperationalView
+      {section === 'releases' ? <ReleasesView language={language} /> : section === 'access' ? <AccessView language={language} focusProduct={accessFocus.product} focusRequestId={accessFocus.requestId} onNotificationsChanged={() => void refreshNotifications()} /> : <OperationalView
         section={section}
         language={language}
         data={{

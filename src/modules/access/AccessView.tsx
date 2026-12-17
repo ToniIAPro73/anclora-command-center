@@ -18,12 +18,22 @@ const WRITE_HEADERS = { 'Content-Type': 'application/json', 'X-Anclora-Console':
 
 const date = (value: string | null, locale: string) => (value ? new Date(value).toLocaleString(locale, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—')
 
-export function AccessView({ language }: { language: DashboardLanguage }) {
+export function AccessView({
+  language,
+  focusProduct,
+  focusRequestId,
+  onNotificationsChanged,
+}: {
+  language: DashboardLanguage
+  focusProduct?: string
+  focusRequestId?: string
+  onNotificationsChanged?: () => void
+}) {
   const t = accessCopy[language]
   const [enabled, setEnabled] = useState(true)
   const [products, setProducts] = useState<Product[]>([])
   const [productId, setProductId] = useState<string>('')
-  const [filter, setFilter] = useState<Filter>('pending')
+  const [filter, setFilter] = useState<Filter>(focusRequestId ? 'all' : 'pending')
   const [requests, setRequests] = useState<AccessRequest[]>([])
   const [invitations, setInvitations] = useState<Invitation[]>([])
   const [busy, setBusy] = useState(true)
@@ -42,11 +52,23 @@ export function AccessView({ language }: { language: DashboardLanguage }) {
       setEnabled(Boolean(payload.enabled))
       const list: Product[] = payload.products ?? []
       setProducts(list)
-      setProductId((current) => current || list.find((p) => p.connected)?.id || list[0]?.id || '')
+      setProductId((current) => {
+        if (focusProduct && list.some((p) => p.id === focusProduct)) return focusProduct
+        return current || list.find((p) => p.connected)?.id || list[0]?.id || ''
+      })
       if (!list.some((p) => p.connected)) setBusy(false)
     }).catch(() => { if (alive) { setFailed(true); setBusy(false) } })
     return () => { alive = false }
-  }, [])
+  }, [focusProduct])
+
+  useEffect(() => {
+    if (focusProduct && products.some((p) => p.id === focusProduct)) {
+      setProductId(focusProduct)
+    }
+    if (focusRequestId) {
+      setFilter('all')
+    }
+  }, [focusProduct, focusRequestId, products])
 
   const product = products.find((p) => p.id === productId)
 
@@ -79,6 +101,7 @@ export function AccessView({ language }: { language: DashboardLanguage }) {
       const word = payload.status === 'approved' ? t.status.approved : t.status.rejected
       setNotice({ tone: payload.mail_configured === false ? 'error' : 'ok', text: payload.mail_configured === false ? t.mailNotSent : t.decided(word.toLowerCase()) })
       setPending(null)
+      onNotificationsChanged?.()
       await load()
     } catch {
       setNotice({ tone: 'error', text: t.actionFailed })
@@ -162,7 +185,7 @@ export function AccessView({ language }: { language: DashboardLanguage }) {
                   </thead>
                   <tbody>
                     {requests.map((r) => (
-                      <tr key={r.id}>
+                      <tr key={r.id} className={focusRequestId === r.id ? 'acx-row--focused' : undefined}>
                         <td>
                           <div className="ac-data-table__primary">{r.display_name || r.email}</div>
                           {r.display_name && <div className="ac-data-table__meta">{r.email}{r.company ? ` · ${r.company}` : ''}</div>}

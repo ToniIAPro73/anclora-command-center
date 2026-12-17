@@ -10,6 +10,8 @@ const backendUrl = `http://127.0.0.1:${process.env.COMMAND_CENTER_PORT || 3024}`
 export default defineConfig({
   plugins: [react()],
   server: {
+    host: '127.0.0.1',
+    port: Number(process.env.VITE_PORT || 5173),
     proxy: {
       '/api': { target: backendUrl, changeOrigin: true },
       '/health': { target: backendUrl, changeOrigin: true },
