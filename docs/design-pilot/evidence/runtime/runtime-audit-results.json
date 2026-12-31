@@ -1,4 +1,5 @@
 {
+  "apiMode": "synthetic-mock (page.route)",
   "results": [
     {
       "file": "cc-overview-light-1440x900.png",
@@ -7,10 +8,8 @@
       "overflow": false,
       "scrollWidth": 1440,
       "h1": 1,
-      "ariaCurrent": 1,
-      "navAria": [
-        "Navegación interna del dashboard"
-      ]
+      "h1Contrast": 16.81,
+      "ariaCurrent": 1
     },
     {
       "file": "cc-overview-light-768x1024.png",
@@ -19,22 +18,18 @@
       "overflow": false,
       "scrollWidth": 768,
       "h1": 1,
-      "ariaCurrent": 1,
-      "navAria": [
-        "Navegación interna del dashboard"
-      ]
+      "h1Contrast": 16.81,
+      "ariaCurrent": 1
     },
     {
       "file": "cc-overview-light-390x844.png",
       "viewport": "390x844",
       "theme": "light",
-      "overflow": true,
-      "scrollWidth": 433,
+      "overflow": false,
+      "scrollWidth": 390,
       "h1": 1,
-      "ariaCurrent": 1,
-      "navAria": [
-        "Navegación interna del dashboard"
-      ]
+      "h1Contrast": 16.81,
+      "ariaCurrent": 1
     },
     {
       "file": "cc-overview-dark-1440x900.png",
@@ -43,10 +38,13 @@
       "overflow": false,
       "scrollWidth": 1440,
       "h1": 1,
+      "h1Contrast": 15.47,
       "ariaCurrent": 1,
-      "navAria": [
-        "Navegación interna del dashboard"
-      ]
+      "keyboard": {
+        "firstFocusTag": "BUTTON",
+        "bellOpened": true,
+        "bellClosedAfterEsc": false
+      }
     },
     {
       "file": "cc-overview-dark-768x1024.png",
@@ -55,144 +53,19 @@
       "overflow": false,
       "scrollWidth": 768,
       "h1": 1,
-      "ariaCurrent": 1,
-      "navAria": [
-        "Navegación interna del dashboard"
-      ]
+      "h1Contrast": 15.47,
+      "ariaCurrent": 1
     },
     {
       "file": "cc-overview-dark-390x844.png",
       "viewport": "390x844",
       "theme": "dark",
-      "overflow": true,
-      "scrollWidth": 433,
+      "overflow": false,
+      "scrollWidth": 390,
       "h1": 1,
-      "ariaCurrent": 1,
-      "navAria": [
-        "Navegación interna del dashboard"
-      ]
+      "h1Contrast": 15.47,
+      "ariaCurrent": 1
     }
   ],
-  "consoleErrors": [
-    {
-      "theme": "light",
-      "vp": "1440x900",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "1440x900",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "1440x900",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "1440x900",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "768x1024",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "768x1024",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "768x1024",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "768x1024",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "390x844",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "390x844",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "390x844",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "light",
-      "vp": "390x844",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "1440x900",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "1440x900",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "1440x900",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "1440x900",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "768x1024",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "768x1024",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "768x1024",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "768x1024",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "390x844",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "390x844",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "390x844",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    },
-    {
-      "theme": "dark",
-      "vp": "390x844",
-      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
-    }
-  ]
+  "consoleErrors": []
 }

@@ -1388,7 +1388,7 @@ th {
 }
 
 @media (max-width: 640px) {
-  .cc-topbar {
+  .cc-header {
     flex-wrap: wrap;
     height: auto;
     min-height: 68px;
@@ -1396,15 +1396,23 @@ th {
     gap: 8px;
   }
 
-  .cc-topbar__left,
-  .cc-topbar__right {
+  .cc-header__left,
+  .cc-header__right {
     min-width: 0;
     max-width: 100%;
-    flex-wrap: wrap;
     gap: 6px;
   }
 
-  .cc-topbar__right {
+  .cc-header__right {
+    flex-wrap: wrap;
     margin-left: auto;
+  }
+
+  .cc-brand {
+    min-width: 0;
+  }
+
+  .cc-brand__name {
+    font-size: 0.78rem;
   }
 }
