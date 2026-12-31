@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Overview — Anclora Command Center</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background-dark": "#121021",
+            "background": "#13121b",
+            "inverse-surface": "#e4e1ee",
+            "card-dark": "#1E1A2E",
+            "surface-container": "#1f1f28",
+            "on-secondary-fixed-variant": "#004882",
+            "surface": "#13121b",
+            "secondary": "#a3c9ff",
+            "elevated-dark": "#29244A",
+            "text-secondary-light": "#3D3A68",
+            "secondary-fixed-dim": "#a3c9ff",
+            "on-error-container": "#ffdad6",
+            "error": "#ffb4ab",
+            "tertiary-fixed-dim": "#ffb785",
+            "secondary-container": "#026cbf",
+            "text-dark": "#EAE8F5",
+            "on-tertiary-container": "#461f00",
+            "card-light": "#F8FAFF",
+            "on-secondary": "#00315c",
+            "primary": "#c4c0ff",
+            "surface-tint": "#c4c0ff",
+            "on-primary-fixed": "#100069",
+            "inverse-on-surface": "#302f39",
+            "primary-container": "#8781ff",
+            "text-secondary-dark": "#C7C2EA",
+            "inverse-primary": "#4f44e2",
+            "error-container": "#93000a",
+            "outline-variant": "#464555",
+            "on-tertiary-fixed-variant": "#713700",
+            "surface-bright": "#393842",
+            "surface-variant": "#35343e",
+            "outline": "#918fa1",
+            "background-light": "#F4F7FF",
+            "tertiary-fixed": "#ffdcc6",
+            "tertiary-container": "#db761f",
+            "on-surface-variant": "#c7c4d8",
+            "border-light": "#77759B",
+            "on-secondary-container": "#e3edff",
+            "tertiary": "#ffb785",
+            "on-primary": "#2000a4",
+            "on-primary-container": "#1b0091",
+            "primary-fixed": "#e3dfff",
+            "surface-container-low": "#1b1b24",
+            "surface-container-lowest": "#0e0d16",
+            "on-background": "#e4e1ee",
+            "on-secondary-fixed": "#001c39",
+            "surface-dark": "#171426",
+            "surface-light": "#FFFFFF",
+            "muted-light": "#5B587F",
+            "muted-dark": "#8F89C6",
+            "primary-fixed-dim": "#c4c0ff",
+            "text-light": "#15142A",
+            "surface-dim": "#13121b",
+            "on-error": "#690005",
+            "surface-container-high": "#2a2933",
+            "on-surface": "#e4e1ee",
+            "on-tertiary": "#502500",
+            "on-primary-fixed-variant": "#3622ca",
+            "border-dark": "#706A9B",
+            "secondary-fixed": "#d3e3ff",
+            "surface-container-highest": "#35343e",
+            "on-tertiary-fixed": "#301400"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "margin": "2rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem"
+          },
+          "fontFamily": {
+            "label-sm": ["JetBrains Mono"],
+            "headline-md": ["DM Sans"],
+            "headline-sm": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "label-md": ["JetBrains Mono"],
+            "body-lg": ["DM Sans"],
+            "headline-lg": ["DM Sans"],
+            "body-sm": ["DM Sans"],
+            "headline-xl": ["DM Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-dark text-text-dark font-body-md text-body-md antialiased overflow-x-hidden">
+<div class="w-full max-w-[390px] mx-auto min-h-screen flex flex-col bg-background-dark relative overflow-x-hidden">
+<!-- TopNavBar (Mobile Compact) -->
+<header class="sticky top-0 z-30 w-full bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark">
+<div class="flex justify-between items-center w-full px-3 h-16">
+<div class="flex items-center gap-2 min-w-0">
+<button aria-controls="mobile-drawer" aria-expanded="false" aria-label="Abrir menú de navegación" class="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg text-text-light dark:text-text-dark hover:bg-card-light dark:hover:bg-elevated-dark transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary" id="mobile-menu-btn" type="button">
+<i aria-hidden="true" class="w-5 h-5" data-lucide="menu"></i>
+</button>
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-7 h-7 shrink-0 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container">
+<i aria-hidden="true" class="w-4 h-4" data-lucide="anchor"></i>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-text-light dark:text-text-dark font-bold tracking-tight truncate">Anclora</span>
+<span class="font-label-sm text-label-sm text-text-secondary-light dark:text-text-secondary-dark truncate">Command Center</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Cambiar tema" class="w-11 h-11 flex items-center justify-center rounded-lg text-text-secondary-light dark:text-text-secondary-dark hover:bg-card-light dark:hover:bg-elevated-dark hover:text-text-light dark:hover:text-text-dark transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary" id="theme-toggle-btn" type="button">
+<i aria-hidden="true" class="w-5 h-5" data-lucide="sun"></i>
+</button>
+<button aria-label="Selector de idioma: ES" class="h-11 px-2.5 flex items-center justify-center gap-1 rounded-lg border border-border-dark bg-card-dark text-text-dark font-label-sm text-label-sm hover:bg-elevated-dark transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary" id="lang-toggle-btn" type="button">
+<span id="lang-label">ES</span>
+<i aria-hidden="true" class="w-3.5 h-3.5 text-text-secondary-dark" data-lucide="chevron-down"></i>
+</button>
+</div>
+</div>
+</header>
+<!-- Mobile Navigation Drawer (SideNavBar) -->
+<div aria-hidden="true" class="fixed inset-0 z-40 bg-surface-container-lowest/80 hidden transition-opacity duration-150" id="mobile-drawer-backdrop"></div>
+<aside aria-label="Navegación principal" class="fixed left-0 top-0 z-50 h-screen w-64 bg-surface-light dark:bg-surface-dark border-r border-border-light dark:border-border-dark flex flex-col justify-between px-4 py-6 -translate-x-full transition-transform duration-200" id="mobile-drawer">
+<div class="flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container">
+<i aria-hidden="true" class="w-4 h-4" data-lucide="anchor"></i>
+</div>
+<div>
+<p class="font-headline-sm text-headline-sm text-text-light dark:text-text-dark">Anclora</p>
+<p class="font-label-sm text-label-sm text-text-secondary-light dark:text-text-secondary-dark">Command Center</p>
+</div>
+</div>
+<button aria-label="Cerrar menú" class="w-11 h-11 flex items-center justify-center rounded-lg text-text-secondary-dark hover:bg-elevated-dark hover:text-text-dark transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary" id="mobile-drawer-close" type="button">
+<i aria-hidden="true" class="w-5 h-5" data-lucide="x"></i>
+</button>
+</div>
+<nav class="flex flex-col gap-1">
+<a aria-current="page" class="flex items-center gap-3 h-11 rounded-lg text-primary dark:text-primary font-semibold border-l-2 border-primary pl-3 bg-card-dark/60 transition-colors duration-150" href="#">
+<i aria-hidden="true" class="w-4 h-4 shrink-0" data-lucide="layout-dashboard"></i>
+<span class="font-body-md text-body-md">Overview</span>
+</a>
+<a class="flex items-center gap-3 h-11 rounded-lg text-text-secondary-light dark:text-text-secondary-dark pl-3 hover:bg-card-light dark:hover:bg-elevated-dark hover:text-text-light dark:hover:text-text-dark transition-colors duration-150" href="#">
+<i aria-hidden="true" class="w-4 h-4 shrink-0" data-lucide="package"></i>
+<span class="font-body-md text-body-md">Products</span>
+</a>
+<a class="flex items-center gap-3 h-11 rounded-lg text-text-secondary-light dark:text-text-secondary-dark pl-3 hover:bg-card-light dark:hover:bg-elevated-dark hover:text-text-light dark:hover:text-text-dark transition-colors duration-150" href="#">
+<i aria-hidden="true" class="w-4 h-4 shrink-0" data-lucide="folder-git-2"></i>
+<span class="font-body-md text-body-md">Repositories</span>
+</a>
+<a class="flex items-center gap-3 h-11 rounded-lg text-text-secondary-light dark:text-text-secondary-dark pl-3 hover:bg-card-light dark:hover:bg-elevated-dark hover:text-text-light dark:hover:text-text-dark transition-colors duration-150" href="#">
+<i aria-hidden="true" class="w-4 h-4 shrink-0" data-lucide="server"></i>
+<span class="font-body-md text-body-md">Services</span>
+</a>
+<a class="flex items-center gap-3 h-11 rounded-lg text-text-secondary-light dark:text-text-secondary-dark pl-3 hover:bg-card-light dark:hover:bg-elevated-dark hover:text-text-light dark:hover:text-text-dark transition-colors duration-150" href="#">
+<i aria-hidden="true" class="w-4 h-4 shrink-0" data-lucide="book-open"></i>
+<span class="font-body-md text-body-md">Knowledge</span>
+</a>
+<a class="flex items-center gap-3 h-11 rounded-lg text-text-secondary-light dark:text-text-secondary-dark pl-3 hover:bg-card-light dark:hover:bg-elevated-dark hover:text-text-light dark:hover:text-text-dark transition-colors duration-150" href="#">
+<i aria-hidden="true" class="w-4 h-4 shrink-0" data-lucide="send"></i>
+<span class="font-body-md text-body-md">Publicación</span>
+</a>
+<a class="flex items-center gap-3 h-11 rounded-lg text-text-secondary-light dark:text-text-secondary-dark pl-3 hover:bg-card-light dark:hover:bg-elevated-dark hover:text-text-light dark:hover:text-text-dark transition-colors duration-150" href="#">
+<i aria-hidden="true" class="w-4 h-4 shrink-0" data-lucide="key-round"></i>
+<span class="font-body-md text-body-md">Accesos</span>
+</a>
+</nav>
+</div>
+<div class="pt-4 border-t border-border-dark flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-elevated-dark border border-border-dark flex items-center justify-center text-primary font-label-sm text-label-sm">
+          OP
+        </div>
+<div class="min-w-0">
+<p class="font-body-sm text-body-sm text-text-dark truncate">Operador Principal</p>
+<p class="font-label-sm text-label-sm text-muted-dark truncate">v2.4.0-prod</p>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 px-4 py-5 flex flex-col gap-6">
+<!-- Page Header -->
+<section aria-labelledby="page-title" class="flex flex-col gap-2">
+<div class="flex items-center justify-between gap-3">
+<h1 class="font-headline-lg text-headline-lg text-text-dark tracking-tight" id="page-title">Overview</h1>
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-card-dark border border-border-dark shrink-0">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-text-dark tracking-wide">OPERATIONAL</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-text-secondary-dark">
+          Estado general del ecosistema y métricas clave en tiempo real.
+        </p>
+</section>
+<!-- KPI Grid (2 Columns) -->
+<section aria-label="Indicadores clave de rendimiento" class="grid grid-cols-2 gap-3">
+<!-- KPI 1: Productos -->
+<article class="bg-card-dark border border-border-dark rounded-xl p-4 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm text-text-secondary-dark">Productos</span>
+<i aria-hidden="true" class="w-4 h-4 text-primary shrink-0" data-lucide="package"></i>
+</div>
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-headline-xl text-headline-xl text-text-dark">12</span>
+<span class="font-label-sm text-label-sm text-primary bg-elevated-dark px-2 py-0.5 rounded-lg border border-border-dark">ACTIVOS</span>
+</div>
+</article>
+<!-- KPI 2: Repositorios -->
+<article class="bg-card-dark border border-border-dark rounded-xl p-4 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm text-text-secondary-dark">Repositorios</span>
+<i aria-hidden="true" class="w-4 h-4 text-primary shrink-0" data-lucide="folder-git-2"></i>
+</div>
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-headline-xl text-headline-xl text-text-dark">34</span>
+<span class="font-label-sm text-label-sm text-secondary bg-elevated-dark px-1.5 py-0.5 rounded-lg border border-border-dark truncate">SINCRONIZADOS</span>
+</div>
+</article>
+<!-- KPI 3: Servicios -->
+<article class="bg-card-dark border border-border-dark rounded-xl p-4 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm text-text-secondary-dark">Servicios</span>
+<i aria-hidden="true" class="w-4 h-4 text-primary shrink-0" data-lucide="server"></i>
+</div>
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-headline-xl text-headline-xl text-text-dark">18</span>
+<span class="font-label-sm text-label-sm text-secondary bg-elevated-dark px-2 py-0.5 rounded-lg border border-border-dark">99.98%</span>
+</div>
+</article>
+<!-- KPI 4: Entidades AKG -->
+<article class="bg-card-dark border border-border-dark rounded-xl p-4 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm text-text-secondary-dark">Entidades AKG</span>
+<i aria-hidden="true" class="w-4 h-4 text-primary shrink-0" data-lucide="network"></i>
+</div>
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-headline-xl text-headline-xl text-text-dark">142</span>
+<span class="font-label-sm text-label-sm text-primary bg-elevated-dark px-2 py-0.5 rounded-lg border border-border-dark">INDEXADAS</span>
+</div>
+</article>
+<!-- KPI 5: Conflictos -->
+<article class="col-span-2 bg-card-dark border border-border-dark rounded-xl p-4 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-elevated-dark border border-border-dark flex items-center justify-center text-primary shrink-0">
+<i aria-hidden="true" class="w-5 h-5" data-lucide="git-merge"></i>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-text-secondary-dark">Conflictos</span>
+<span class="font-label-sm text-label-sm text-muted-dark">Cola de resolución</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-headline-xl text-headline-xl text-text-dark">0</span>
+<span class="font-label-sm text-label-sm text-secondary bg-elevated-dark px-2.5 py-1 rounded-lg border border-border-dark">RESUELTOS</span>
+</div>
+</article>
+</section>
+<!-- Tarjeta Atención operativa -->
+<section aria-labelledby="operational-attention-title" class="bg-card-dark border border-border-dark rounded-xl p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between gap-2 border-b border-border-dark pb-3">
+<h2 class="font-headline-sm text-headline-sm text-text-dark" id="operational-attention-title">Atención operativa</h2>
+<span class="font-label-sm text-label-sm text-muted-dark">0 ACTIVAS</span>
+</div>
+<div class="py-4 flex flex-col items-center text-center gap-3">
+<div class="w-12 h-12 rounded-full bg-elevated-dark border border-border-dark flex items-center justify-center text-primary">
+<i aria-hidden="true" class="w-6 h-6" data-lucide="check-circle-2"></i>
+</div>
+<div class="flex flex-col gap-1.5">
+<h3 class="font-headline-sm text-headline-sm text-text-dark">Sin incidencias activas</h3>
+<p class="font-body-md text-body-md text-text-secondary-dark leading-relaxed">
+              Todos los servicios y flujos operan con normalidad. No se requieren intervenciones manuales en este momento.
+            </p>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+    lucide.createIcons();
+
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const closeBtn = document.getElementById('mobile-drawer-close');
+    const drawer = document.getElementById('mobile-drawer');
+    const backdrop = document.getElementById('mobile-drawer-backdrop');
+
+    function openDrawer() {
+      drawer.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+      menuBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeDrawer() {
+      drawer.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    menuBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+
+    const langBtn = document.getElementById('lang-toggle-btn');
+    const langLabel = document.getElementById('lang-label');
+    const langs = ['ES', 'EN', 'DE'];
+    let langIdx = 0;
+
+    langBtn.addEventListener('click', () => {
+      langIdx = (langIdx + 1) % langs.length;
+      const current = langs[langIdx];
+      langLabel.textContent = current;
+      langBtn.setAttribute('aria-label', `Selector de idioma: ${current}`);
+    });
+  </script>
+</body></html>

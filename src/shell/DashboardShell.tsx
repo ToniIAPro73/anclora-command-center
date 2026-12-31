@@ -342,6 +342,7 @@ export function DashboardShell({
             {navItems.map((item) => (
               <a
                 key={item.id}
+                aria-current={item.id === activeSection ? 'page' : undefined}
                 className={`cc-nav-link${item.id === activeSection ? ' is-active' : ''}`}
                 href={item.href}
                 onClick={(event) => {

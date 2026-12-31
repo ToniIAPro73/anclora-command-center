@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Overview — Anclora Command Center</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#c4c0ff",
+            "background": "#13121b",
+            "background-dark": "#121021",
+            "muted-light": "#5B587F",
+            "primary": "#c4c0ff",
+            "background-light": "#F4F7FF",
+            "surface-bright": "#393842",
+            "on-secondary-fixed": "#001c39",
+            "tertiary-fixed": "#ffdcc6",
+            "card-dark": "#1E1A2E",
+            "on-primary": "#2000a4",
+            "text-secondary-dark": "#C7C2EA",
+            "on-primary-container": "#1b0091",
+            "tertiary": "#ffb785",
+            "elevated-dark": "#29244A",
+            "surface-container-highest": "#35343e",
+            "on-error": "#690005",
+            "secondary-container": "#026cbf",
+            "inverse-surface": "#e4e1ee",
+            "surface-container-high": "#2a2933",
+            "on-tertiary": "#502500",
+            "on-error-container": "#ffdad6",
+            "on-background": "#e4e1ee",
+            "on-tertiary-fixed-variant": "#713700",
+            "on-surface-variant": "#c7c4d8",
+            "text-dark": "#EAE8F5",
+            "text-secondary-light": "#3D3A68",
+            "surface-dim": "#13121b",
+            "on-tertiary-fixed": "#301400",
+            "inverse-on-surface": "#302f39",
+            "surface": "#13121b",
+            "secondary-fixed-dim": "#a3c9ff",
+            "error-container": "#93000a",
+            "primary-fixed": "#e3dfff",
+            "on-primary-fixed-variant": "#3622ca",
+            "surface-container": "#1f1f28",
+            "surface-dark": "#171426",
+            "on-secondary": "#00315c",
+            "secondary-fixed": "#d3e3ff",
+            "on-secondary-fixed-variant": "#004882",
+            "border-dark": "#706A9B",
+            "surface-container-lowest": "#0e0d16",
+            "text-light": "#15142A",
+            "error": "#ffb4ab",
+            "primary-fixed-dim": "#c4c0ff",
+            "on-secondary-container": "#e3edff",
+            "surface-variant": "#35343e",
+            "border-light": "#77759B",
+            "surface-light": "#FFFFFF",
+            "on-primary-fixed": "#100069",
+            "surface-container-low": "#1b1b24",
+            "inverse-primary": "#4f44e2",
+            "on-surface": "#e4e1ee",
+            "tertiary-fixed-dim": "#ffb785",
+            "outline-variant": "#464555",
+            "secondary": "#a3c9ff",
+            "on-tertiary-container": "#461f00",
+            "card-light": "#F8FAFF",
+            "primary-container": "#8781ff",
+            "outline": "#918fa1",
+            "tertiary-container": "#db761f",
+            "muted-dark": "#8F89C6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "label-md": ["JetBrains Mono"],
+            "body-sm": ["DM Sans"],
+            "headline-xl": ["DM Sans"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-sm": ["DM Sans"],
+            "headline-md": ["DM Sans"],
+            "body-lg": ["DM Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-text-light font-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- SideNavBar (Fixed Left) -->
+<aside class="docked fixed left-0 top-0 h-screen w-64 bg-surface-light border-r border-border-light/30 z-30">
+<div class="flex flex-col justify-between h-full px-4 py-6">
+<div class="space-y-8">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div class="w-9 h-9 rounded-xl bg-inverse-primary text-surface-light flex items-center justify-center shrink-0">
+<span class="font-label-md text-label-md font-semibold">AC</span>
+</div>
+<div class="flex flex-col">
+<span class="text-headline-sm font-headline-sm text-text-light tracking-tight leading-none">Anclora</span>
+<span class="text-body-sm font-body-sm text-muted-light mt-1">Command Center</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Navegación principal" class="space-y-1">
+<a aria-current="page" class="flex items-center gap-3 py-2.5 pr-3 rounded-lg bg-primary-fixed/40 text-inverse-primary font-semibold border-l-2 border-inverse-primary pl-3 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-body-md font-body-md">Overview</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-text-secondary-light pl-3 hover:bg-card-light hover:text-text-light transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="text-body-md font-body-md">Products</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-text-secondary-light pl-3 hover:bg-card-light hover:text-text-light transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="folder_code">folder_code</span>
+<span class="text-body-md font-body-md">Repositories</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-text-secondary-light pl-3 hover:bg-card-light hover:text-text-light transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dns">dns</span>
+<span class="text-body-md font-body-md">Services</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-text-secondary-light pl-3 hover:bg-card-light hover:text-text-light transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="text-body-md font-body-md">Knowledge</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-text-secondary-light pl-3 hover:bg-card-light hover:text-text-light transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="publish">publish</span>
+<span class="text-body-md font-body-md">Publicación</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-text-secondary-light pl-3 hover:bg-card-light hover:text-text-light transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="key">key</span>
+<span class="text-body-md font-body-md">Accesos</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="pt-4 border-t border-border-light/20 px-2">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-muted-light">
+<span>CORE v2.4.1</span>
+<span>EU-WEST-1</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Wrapper -->
+<div class="pl-64 min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 bg-surface-light border-b border-border-light/30">
+<div class="flex justify-between items-center w-full px-6 h-16">
+<!-- Global Search (on_left) -->
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-muted-light pointer-events-none">search</span>
+<input aria-label="Buscar en Anclora Command Center" class="w-full pl-10 pr-4 py-2 bg-card-light border border-border-light/40 rounded-xl text-body-md font-body-md text-text-light placeholder:text-muted-light focus:outline-none focus:ring-2 focus:ring-inverse-primary focus:border-inverse-primary transition-colors duration-150" placeholder="Buscar en Anclora Command Center..." type="search"/>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-3">
+<!-- Theme Selector (Light Mode Active) -->
+<button aria-label="Modo claro activo" class="p-2 rounded-xl bg-card-light border border-border-light/30 text-inverse-primary hover:bg-primary-fixed/40 transition-colors duration-150" title="Modo claro activo" type="button">
+<span class="material-symbols-outlined" data-icon="light_mode">light_mode</span>
+</button>
+<!-- Language Selector (ES / EN / DE) -->
+<div aria-label="Selector de idioma" class="flex items-center bg-card-light border border-border-light/30 rounded-xl p-0.5" role="group">
+<button aria-pressed="true" class="px-2.5 py-1 rounded-lg bg-inverse-primary text-surface-light text-label-sm font-label-sm" type="button">ES</button>
+<button aria-pressed="false" class="px-2.5 py-1 rounded-lg text-text-secondary-light hover:text-text-light text-label-sm font-label-sm transition-colors duration-150" type="button">EN</button>
+<button aria-pressed="false" class="px-2.5 py-1 rounded-lg text-text-secondary-light hover:text-text-light text-label-sm font-label-sm transition-colors duration-150" type="button">DE</button>
+</div>
+<!-- Notifications -->
+<button aria-label="Notificaciones" class="relative p-2 rounded-xl text-text-secondary-light hover:bg-card-light hover:text-text-light transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<!-- Operator Profile -->
+<div class="flex items-center gap-2.5 pl-2 border-l border-border-light/30">
+<img alt="Operator profile avatar" class="w-8 h-8 rounded-full object-cover border border-border-light/40" data-alt="Retrato corporativo minimalista de un operador de sistemas en un entorno luminoso y moderno de tonos blancos y lavanda suaves, iluminación natural de estudio, estilo editorial limpio y profesional." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFiSmDCgJawSFdIelbox9vincuGTuK6rohBeMP_U7fM8GncLBcH3sh_ekKP0YyNpAj7m_eTOWLj9gi5OTkPVzEryg2WhQpGOFFYu4HXWCBK_fY76uLuktwB7raMb7DJwyc28x7cZ3cEnvJtzRRHJ4hJ_SoItEkuzbmP895-yYlEAXQn38opgS5w3XS994Gy7OL9wAt03Srd7loxg4DI-fZGltVKSNpd_-5Phv0_EEC200JJ7FK1UvwC5TPwUsXEqo"/>
+<div class="hidden xl:flex flex-col">
+<span class="text-body-sm font-body-sm font-semibold text-text-light leading-none">Operador</span>
+<span class="text-label-sm font-label-sm text-muted-light mt-0.5">Admin</span>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-8 max-w-[1440px] w-full mx-auto space-y-8">
+<!-- Page Header -->
+<section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<h1 class="text-headline-xl font-headline-xl text-text-light tracking-tight">Overview</h1>
+<p class="text-body-md font-body-md text-text-secondary-light mt-1">
+            Supervisión en tiempo real del ecosistema operativo, repositorios y planos de conocimiento.
+          </p>
+</div>
+<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-fixed/60 border border-border-light/30 self-start sm:self-auto">
+<span class="w-2 h-2 rounded-full bg-inverse-primary"></span>
+<span class="text-label-md font-label-md text-on-secondary-fixed tracking-wide">OPERATIONAL</span>
+</div>
+</section>
+<!-- 5 KPI Cards Grid -->
+<section aria-label="Indicadores clave de rendimiento" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+<!-- KPI 1: Productos -->
+<article class="bg-surface-light border border-border-light/30 rounded-xl p-5 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between">
+<span class="text-body-md font-body-md text-text-secondary-light font-medium">Productos</span>
+<span class="material-symbols-outlined text-muted-light">inventory_2</span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="text-headline-xl font-label-md text-text-light tracking-tight">12</span>
+<span class="text-label-sm font-label-sm text-muted-light">ACTIVOS</span>
+</div>
+</article>
+<!-- KPI 2: Repositorios -->
+<article class="bg-surface-light border border-border-light/30 rounded-xl p-5 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between">
+<span class="text-body-md font-body-md text-text-secondary-light font-medium">Repositorios</span>
+<span class="material-symbols-outlined text-muted-light">folder_code</span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="text-headline-xl font-label-md text-text-light tracking-tight">34</span>
+<span class="text-label-sm font-label-sm text-muted-light">SINCRONIZADOS</span>
+</div>
+</article>
+<!-- KPI 3: Servicios activos -->
+<article class="bg-surface-light border border-border-light/30 rounded-xl p-5 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between">
+<span class="text-body-md font-body-md text-text-secondary-light font-medium">Servicios activos</span>
+<span class="material-symbols-outlined text-muted-light">dns</span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="text-headline-xl font-label-md text-text-light tracking-tight">18</span>
+<span class="text-label-sm font-label-sm text-muted-light">99.98%</span>
+</div>
+</article>
+<!-- KPI 4: Entidades AKG -->
+<article class="bg-surface-light border border-border-light/30 rounded-xl p-5 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between">
+<span class="text-body-md font-body-md text-text-secondary-light font-medium">Entidades AKG</span>
+<span class="material-symbols-outlined text-muted-light">hub</span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="text-headline-xl font-label-md text-text-light tracking-tight">142</span>
+<span class="text-label-sm font-label-sm text-muted-light">INDEXADAS</span>
+</div>
+</article>
+<!-- KPI 5: Conflictos -->
+<article class="bg-surface-light border border-border-light/30 rounded-xl p-5 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between">
+<span class="text-body-md font-body-md text-text-secondary-light font-medium">Conflictos</span>
+<span class="material-symbols-outlined text-muted-light">verified_user</span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="text-headline-xl font-label-md text-text-light tracking-tight">0</span>
+<span class="text-label-sm font-label-sm text-muted-light">RESUELTOS</span>
+</div>
+</article>
+</section>
+<!-- Operational Attention & Status Summary Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Sección: Atención operativa (EmptyState) -->
+<section aria-labelledby="atencion-operativa-heading" class="lg:col-span-7 bg-surface-light border border-border-light/30 rounded-xl p-6 flex flex-col">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-headline-md font-headline-md text-text-light" id="atencion-operativa-heading">Atención operativa</h2>
+<span class="text-label-sm font-label-sm text-muted-light">ÚLTIMA REVISIÓN: HACE 2 MIN</span>
+</div>
+<!-- EmptyState -->
+<div class="flex-1 bg-card-light border border-border-light/20 rounded-xl p-8 flex flex-col items-center justify-center text-center min-h-[220px]">
+<div class="w-12 h-12 rounded-full bg-primary-fixed/50 text-inverse-primary flex items-center justify-center mb-4">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<h3 class="text-headline-sm font-headline-sm text-text-light">Sin incidencias activas</h3>
+<p class="text-body-md font-body-md text-text-secondary-light max-w-md mt-2">
+              Todos los servicios, adaptadores y flujos de sincronización operan con normalidad dentro de los umbrales establecidos.
+            </p>
+</div>
+</section>
+<!-- Sección: Resumen de estado -->
+<section aria-labelledby="resumen-estado-heading" class="lg:col-span-5 bg-surface-light border border-border-light/30 rounded-xl p-6 flex flex-col">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-headline-md font-headline-md text-text-light" id="resumen-estado-heading">Resumen de estado</h2>
+<span class="text-label-sm font-label-sm text-muted-light">MODO LECTURA</span>
+</div>
+<div class="space-y-4">
+<!-- Plano 1: AOS -->
+<div class="bg-card-light border border-border-light/20 rounded-xl p-4 flex items-center justify-between">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm text-text-light">AOS</span>
+<span class="text-label-sm font-label-sm text-muted-light">Anclora Operating System</span>
+</div>
+<p class="text-body-sm font-body-sm text-text-secondary-light">Orquestación de nodos y colas de ejecución</p>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-secondary-fixed/60 text-on-secondary-fixed text-label-sm font-label-sm">ACTIVO</span>
+</div>
+<!-- Plano 2: Anclora Knowledge -->
+<div class="bg-card-light border border-border-light/20 rounded-xl p-4 flex items-center justify-between">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm text-text-light">Anclora Knowledge</span>
+<span class="text-label-sm font-label-sm text-muted-light">Motor documental</span>
+</div>
+<p class="text-body-sm font-body-sm text-text-secondary-light">Indexación semántica y control de versiones</p>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-secondary-fixed/60 text-on-secondary-fixed text-label-sm font-label-sm">ACTIVO</span>
+</div>
+<!-- Plano 3: AKG -->
+<div class="bg-card-light border border-border-light/20 rounded-xl p-4 flex items-center justify-between">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm text-text-light">AKG</span>
+<span class="text-label-sm font-label-sm text-muted-light">Anclora Knowledge Graph</span>
+</div>
+<p class="text-body-sm font-body-sm text-text-secondary-light">Grafo de entidades y relaciones operativas</p>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-secondary-fixed/60 text-on-secondary-fixed text-label-sm font-label-sm">ACTIVO</span>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</body></html>
